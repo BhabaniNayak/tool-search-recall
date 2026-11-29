@@ -1,0 +1,60 @@
+{"id": "multi_turn_base_50:0", "queries": ["unlock car doors", "turn on headlights"], "expected": ["lockDoors", "setHeadlights"]}
+{"id": "multi_turn_base_51:1", "queries": ["start engine ignition"], "expected": ["startEngine"]}
+{"id": "multi_turn_base_51:0", "queries": ["car door lock status"], "expected": ["lockDoors"]}
+{"id": "multi_turn_base_52:1", "queries": ["tire pressure check vehicle", "find nearest tire service facility navigation"], "expected": ["check_tire_pressure", "find_nearest_tire_shop"]}
+{"id": "multi_turn_base_51:2", "queries": ["tire pressure status", "find nearest tire shop"], "expected": ["check_tire_pressure", "find_nearest_tire_shop"]}
+{"id": "multi_turn_base_52:0", "queries": ["start engine car fuel level battery status"], "expected": ["startEngine"]}
+{"id": "multi_turn_base_53:0", "queries": ["convert gallons to liters unit conversion"], "expected": ["gallon_to_liter"]}
+{"id": "multi_turn_base_53:1", "queries": ["start engine"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_53:2", "queries": ["tire pressure condition check"], "expected": ["check_tire_pressure"]}
+{"id": "multi_turn_base_54:0", "queries": ["convert liters to gallons", "start engine"], "expected": ["liter_to_gallon", "lockDoors", "startEngine"]}
+{"id": "multi_turn_base_55:1", "queries": ["check tire pressure"], "expected": ["check_tire_pressure"]}
+{"id": "multi_turn_base_56:1", "queries": ["vehicle fuel top up gallons"], "expected": ["displayCarStatus", "fillFuelTank"]}
+{"id": "multi_turn_base_56:0", "queries": ["distance between two locations"], "expected": ["estimate_distance"]}
+{"id": "multi_turn_base_57:0", "queries": ["distance between two locations"], "expected": ["estimate_distance"]}
+{"id": "multi_turn_base_56:2", "queries": ["start engine car lock doors"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_55:0", "queries": ["fuel level vehicle", "start engine mode", "add fuel refuel"], "expected": ["displayCarStatus", "fillFuelTank", "lockDoors", "startEngine"]}
+{"id": "multi_turn_base_58:1", "queries": ["convert gallons to liters volume unit conversion", "fuel tank level refuel car"], "expected": ["gallon_to_liter", "fillFuelTank"]}
+{"id": "multi_turn_base_58:2", "queries": ["start engine"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_59:0", "queries": ["distance between two places"], "expected": ["estimate_distance"]}
+{"id": "multi_turn_base_59:1", "queries": ["fuel level gasoline liters"], "expected": ["displayCarStatus", "gallon_to_liter"]}
+{"id": "multi_turn_base_59:3", "queries": ["start engine ignition mode vehicle"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_58:0", "queries": ["distance between two locations route"], "expected": ["estimate_distance"]}
+{"id": "multi_turn_base_60:0", "queries": ["start engine car", "fill fuel tank"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_59:2", "queries": ["fill up vehicle fuel tank gasoline"], "expected": ["fillFuelTank"]}
+{"id": "multi_turn_base_61:2", "queries": ["start engine ignition battery voltage"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_60:1", "queries": ["check tire pressure"], "expected": ["check_tire_pressure"]}
+{"id": "multi_turn_base_61:0", "queries": ["distance between cities route mileage fuel range"], "expected": ["estimate_distance", "estimate_drive_feasibility_by_mileage"]}
+{"id": "multi_turn_base_61:1", "queries": ["fill fuel tank", "distance mileage route to destination fuel level"], "expected": ["fillFuelTank"]}
+{"id": "multi_turn_base_61:3", "queries": ["check tire pressure"], "expected": ["check_tire_pressure"]}
+{"id": "multi_turn_base_62:2", "queries": ["start vehicle engine", "check car doors lock status"], "expected": ["startEngine"]}
+{"id": "multi_turn_base_62:1", "queries": ["car door lock status"], "expected": ["lockDoors"]}
+{"id": "multi_turn_base_63:0", "queries": ["convert liters to gallons unit conversion"], "expected": ["liter_to_gallon"]}
+{"id": "multi_turn_base_63:2", "queries": ["distance between two cities"], "expected": ["estimate_distance", "estimate_drive_feasibility_by_mileage"]}
+{"id": "multi_turn_base_64:0", "queries": ["car door lock status check", "start engine"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_64:1", "queries": ["tire pressure status", "navigate to nearest tire service facility"], "expected": ["check_tire_pressure", "find_nearest_tire_shop"]}
+{"id": "multi_turn_base_63:1", "queries": ["start engine vehicle doors locked parking brake fuel tank fill"], "expected": ["fillFuelTank", "activateParkingBrake", "lockDoors", "startEngine"]}
+{"id": "multi_turn_base_66:0", "queries": ["vehicle range battery fuel level navigation destination"], "expected": ["estimate_drive_feasibility_by_mileage"]}
+{"id": "multi_turn_base_66:3", "queries": ["set navigation destination"], "expected": ["set_navigation"]}
+{"id": "multi_turn_base_66:1", "queries": ["refuel car gas tank fuel gallons"], "expected": ["fillFuelTank"]}
+{"id": "multi_turn_base_67:0", "queries": ["distance between two locations"], "expected": ["estimate_distance"]}
+{"id": "multi_turn_base_66:2", "queries": ["start engine vehicle mode doors locked brake"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_68:1", "queries": ["car fuel level check and start engine"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_68:2", "queries": ["tire pressure check", "find nearest tire service station"], "expected": ["check_tire_pressure", "find_nearest_tire_shop"]}
+{"id": "multi_turn_base_67:2", "queries": ["refuel vehicle fuel tank fill", "distance between locations estimate vehicle range"], "expected": ["fillFuelTank"]}
+{"id": "multi_turn_base_67:3", "queries": ["start vehicle engine"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_67:1", "queries": ["vehicle range fuel distance without refueling", "distance between two locations"], "expected": ["estimate_drive_feasibility_by_mileage"]}
+{"id": "multi_turn_base_68:0", "queries": ["increase fuel level car tank"], "expected": ["fillFuelTank"]}
+{"id": "multi_turn_base_68:3", "queries": ["GPS navigation set destination tire shop", "check tire pressure"], "expected": ["set_navigation"]}
+{"id": "multi_turn_base_69:0", "queries": ["distance between cities estimate", "fill fuel tank gasoline liters"], "expected": ["estimate_distance", "liter_to_gallon", "fillFuelTank"]}
+{"id": "multi_turn_base_70:1", "queries": ["tire pressure check", "navigate to nearest tire service center"], "expected": ["check_tire_pressure", "find_nearest_tire_shop", "set_navigation"]}
+{"id": "multi_turn_base_70:0", "queries": ["refuel fuel tank gasoline liters", "start engine ignition mode", "lock doors and parking brake"], "expected": ["liter_to_gallon", "fillFuelTank", "activateParkingBrake", "lockDoors", "startEngine"]}
+{"id": "multi_turn_base_71:2", "queries": ["fill fuel tank vehicle"], "expected": ["fillFuelTank"]}
+{"id": "multi_turn_base_71:3", "queries": ["start vehicle engine"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_71:4", "queries": ["set navigation destination"], "expected": ["set_navigation"]}
+{"id": "multi_turn_base_71:0", "queries": ["vehicle estimate distance between two cities"], "expected": ["estimate_distance"]}
+{"id": "multi_turn_base_71:1", "queries": ["vehicle fuel level remaining range mileage", "distance between two locations vehicle navigation"], "expected": ["estimate_drive_feasibility_by_mileage"]}
+{"id": "multi_turn_base_72:1", "queries": ["ignite engine start engine", "check battery status condition"], "expected": ["lockDoors", "startEngine"]}
+{"id": "multi_turn_base_72:2", "queries": ["check tire pressure"], "expected": ["check_tire_pressure"]}
+{"id": "multi_turn_base_73:0", "queries": ["car fuel tank level refuel gas station"], "expected": ["fillFuelTank"]}
+{"id": "multi_turn_base_72:0", "queries": ["fuel reserve"], "expected": ["fillFuelTank"]}

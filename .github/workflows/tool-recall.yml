@@ -1,0 +1,17 @@
+# Offline tool-retrieval regression check ($0, no API keys). Copy into your repo,
+# point --tools/--cases at your catalogue and labelled requests.
+name: tool-recall
+on: [pull_request, workflow_dispatch]
+jobs:
+  recall:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install numpy==1.26.4 scipy==1.11.2 snowballstemmer==3.1.1
+      - name: recall@5 must stay >= 75%, including with 500 extra tools
+        run: python scripts/ci_check.py --tools examples/ci/tools.json --cases examples/ci/cases.jsonl --k 5 --min-recall 0.75 --grow 500 --json recall-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: recall-report, path: recall-report.json}

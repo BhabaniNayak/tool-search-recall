@@ -61,6 +61,7 @@ class Tool:
     description: str
     params: list[tuple[str, str]]  # (argument name, argument description), flattened
     source: str        # class name or single-turn file
+    raw: dict | None = field(default=None, repr=False, compare=False)  # original BFCL function doc
 
     def text(self, strip_prefix: bool = False) -> str:
         d = BFCL_PREFIX.sub("", self.description) if strip_prefix else self.description
@@ -87,7 +88,7 @@ def _flatten_params(schema: dict | None, prefix: str = "") -> list[tuple[str, st
 
 
 def _tool(fn: dict, tid: str, source: str) -> Tool:
-    return Tool(tid, fn["name"], str(fn.get("description", "")), _flatten_params(fn.get("parameters")), source)
+    return Tool(tid, fn["name"], str(fn.get("description", "")), _flatten_params(fn.get("parameters")), source, raw=fn)
 
 
 def _jsonl(p: Path) -> list[dict]:

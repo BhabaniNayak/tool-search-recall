@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 
 .PHONY: all venv data arm-a arm-b score-b calibrate sensitivity figures test
-all: data arm-a score-b calibrate sensitivity score-live figures
+all: data arm-a score-b calibrate sensitivity score-live analyze figures
 
 venv:            ## create .venv with pinned deps
 	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -42,3 +42,21 @@ arm-b-miss:      ## Claude live miss-turn run (~$3.20)
 
 score-live:      ## score all live runs on the same footing (what each search actually loaded)
 	$(PY) scripts/score_openai.py
+
+live-sample:     ## fixed 100-turn sample: repeats, no-search baselines, 2,000 tools, latency (~$5.60)
+	set -a && . ./.env && set +a && for r in 1 2; do $(PY) scripts/run_arm_b.py --sample 100 --rep $$r --workers 3; done
+	set -a && . ./.env && set +a && $(PY) scripts/run_arm_b.py --sample 100 --mode baseline --rep 1 --workers 3
+	set -a && . ./.env && set +a && $(PY) scripts/run_arm_b.py --sample 100 --size 2000 --rep 1 --workers 3
+	set -a && . ./.env && set +a && for r in 1 2; do $(PY) scripts/run_openai.py --condition ns_native --sample 100 --rep $$r --workers 3; done
+	set -a && . ./.env && set +a && $(PY) scripts/run_openai.py --condition bare --sample 100 --rep 1 --workers 3
+	set -a && . ./.env && set +a && $(PY) scripts/run_openai.py --condition baseline --sample 100 --rep 1 --workers 3
+
+count:           ## no-search token baselines via the vendors' free counting endpoints (rate-limited)
+	set -a && . ./.env && set +a && $(PY) scripts/count_tokens.py
+
+analyze:         ## failure taxonomy + tokens/latency/variance/end-to-end
+	$(PY) scripts/taxonomy.py
+	$(PY) scripts/analyze_live.py
+
+ci-example:      ## run the CI check on the bundled example
+	$(PY) scripts/ci_check.py --tools examples/ci/tools.json --cases examples/ci/cases.jsonl --k 5 --min-recall 0.75 --grow 500

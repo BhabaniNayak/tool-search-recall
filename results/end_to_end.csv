@@ -1,0 +1,11 @@
+system,condition,rep,n,first_call_correct,called_any
+Anthropic BM25,search,0,100,0.54,0.92
+Anthropic BM25,search,1,100,0.54,0.91
+Anthropic BM25,search,2,100,0.55,0.95
+Anthropic BM25,no search (all tools loaded),1,100,0.52,1.0
+Anthropic BM25,"search, 2,000 tools",1,100,0.54,0.89
+OpenAI namespaced,search,0,100,0.46,0.97
+OpenAI namespaced,search,1,100,0.5,0.97
+OpenAI namespaced,search,2,100,0.52,0.98
+OpenAI bare functions,search,1,100,0.47,0.98
+OpenAI,no search (all tools loaded),1,100,0.48,0.98

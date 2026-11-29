@@ -483,6 +483,136 @@ def fig_live_miss():
          note="Live APIs. At most 1 of 200 miss turns per system had every search return empty; the model rephrased until something came back. Only the first response is observed.")
 
 
+S4 = "#eda100"
+
+
+def fig_tokens_vs_recall():
+    p = pd.read_csv(RES / "tokens_recall_points.csv")
+    fig, ax = plt.subplots(figsize=(8.2, 5.0))
+    cur = p[p.kind == "replay"].copy()
+    ax.plot(cur.saved, cur.recall, color=S1, marker="o", markeredgecolor=SURFACE, markeredgewidth=1.5,
+            label="Anthropic BM25, catalogue grown to 2,000 (replay)")
+    for r in cur.itertuples():
+        lab = "~28 tools" if r.size == "native" else f"{int(r.size):,}"
+        off = (0, 9) if r.size == "native" else (12, 2) if r.size == "2000" else (0, -14)
+        ax.annotate(lab, (r.saved, r.recall), xytext=off, textcoords="offset points",
+                    ha="left" if r.size == "2000" else "center", fontsize=8, color=INK2)
+    live = p[p.kind == "live"]
+    marks = {"Anthropic BM25 (Claude query)": (S1, "D"), "OpenAI namespaced": (S2, "s"),
+             "OpenAI namespaced, all 11": (S2, "^"), "OpenAI bare functions": (S2, "v")}
+    for r in live.itertuples():
+        c, m = marks[r.system]
+        ax.plot(r.saved, r.recall, m, color=c, markersize=10, markeredgecolor=INK, markeredgewidth=0.8,
+                label=f"{r.system}, live (~28 tools)", linestyle="none")
+        off = {"OpenAI namespaced": (10, 6), "OpenAI namespaced, all 11": (-8, 12), "OpenAI bare functions": (10, -3),
+               "Anthropic BM25 (Claude query)": (10, -10)}[r.system]
+        ax.annotate(r.system.replace(" (Claude query)", ", live"), (r.saved, r.recall), xytext=off, textcoords="offset points",
+                    fontsize=8, color=INK2, ha="left" if off[0] > 0 else "right")
+    sc = RES / "scale_check.csv"
+    if sc.exists():
+        s2k = pd.read_csv(sc).set_index("size")
+        if "2000" in s2k.index.astype(str):
+            r2k = s2k.loc[[i for i in s2k.index if str(i) == "2000"][0]]
+            x2k = cur[cur["size"] == "2000"].saved.iloc[0]
+            ax.plot(x2k, r2k.live_recall, "D", color=S1, markersize=10, markeredgecolor=INK, markeredgewidth=0.8, linestyle="none",
+                    label="Anthropic BM25, live at 2,000 tools (100-turn sample)")
+            ax.annotate(f"live: {r2k.live_recall:.0%}", (x2k, r2k.live_recall), xytext=(-10, 0), textcoords="offset points",
+                        ha="right", va="center", fontsize=8, color=INK2)
+    ax.axvline(0.85, color=INK2, lw=1, ls=(0, (3, 3)))
+    ax.text(0.835, 0.755, "Anthropic docs:\n\"over 85%\" saved\n(on ~55k tokens)", fontsize=7.5, color=INK2, va="bottom", ha="right")
+    ax.axvline(0, color=GRID, lw=1)
+    ax.set_xlim(min(-0.1, p.saved.min() - 0.08), 1.02)
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    pct(ax, 0.75, 1.0)
+    ax.grid(axis="x", visible=True)
+    ax.set_xlabel("Input tokens saved vs loading every tool up front (negative = search costs more)")
+    ax.set_ylabel("Recall of the requested tool (all searches that turn)")
+    big = cur[cur["size"] == "2000"].iloc[0]
+    ax.set_title(f"Savings grow with the catalogue; recall falls: at 2,000 tools {big.saved:.0%} saved, {big.recall:.0%} recall")
+    ax.legend(loc="lower left", fontsize=8)
+    save(fig, "fig14_recall_vs_tokens_saved", p,
+         note="Tokens with search: measured live (Anthropic at ~28 and 2,000 tools, interpolated between). Baseline: counted with each vendor's token-counting endpoint. "
+              "Recall beyond ~28 tools: calibrated offline replay of Claude's live queries. Input tokens only; tokenisers differ across vendors.")
+
+
+def fig_latency():
+    l = pd.read_csv(RES / "latency.csv")
+    l = l.groupby(["system", "condition"]).agg(median_s=("median_s", "mean"), p90_s=("p90_s", "mean"), n=("n", "sum")).reset_index()
+    order = [("Anthropic BM25", "no search (all tools loaded)"), ("Anthropic BM25", "search"), ("Anthropic BM25", "search, 2,000 tools"),
+             ("OpenAI", "no search (all tools loaded)"), ("OpenAI namespaced", "search"), ("OpenAI bare functions", "search")]
+    l = l.set_index(["system", "condition"]).reindex(order).dropna(how="all").reset_index()
+    fig, ax = plt.subplots(figsize=(8.2, 3.9))
+    y = np.arange(len(l))[::-1]
+    cols = [S1 if s.startswith("Anthropic") else S2 for s in l.system]
+    ax.barh(y, l.median_s, color=cols, height=0.56)
+    ax.hlines(y, l.median_s, l.p90_s, color=INK2, lw=1.2)
+    ax.plot(l.p90_s, y, "|", color=INK2, markersize=10)
+    for yi, r in zip(y, l.itertuples()):
+        ax.text(r.p90_s + 0.15, yi, f"median {r.median_s:.1f}s · p90 {r.p90_s:.1f}s", va="center", fontsize=8.5, color=INK2)
+    ax.set_yticks(y, [f"{s.replace(' BM25', '')}: {c}" for s, c in zip(l.system, l.condition)], fontsize=8.5)
+    ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+    ax.set_xlim(0, l.p90_s.max() * 1.45)
+    ax.set_xlabel("Seconds per first response (bar = median, line = 90th percentile)")
+    ax.set_title("Latency of the first response, with and without tool search")
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color=S1, label="Anthropic (claude-sonnet-5-5)"), Patch(color=S2, label="OpenAI (gpt-6.2-sol)")], loc="lower right")
+    save(fig, "fig15_latency", l, note="Fixed sample of 100 BFCL turns, 3 concurrent requests, client-side wall clock including network. Models differ, so compare within a vendor.")
+
+
+def fig_taxonomy():
+    b = pd.read_csv(RES / "taxonomy_bm25.csv")
+    b["size"] = b["size"].astype(str)
+    o = pd.read_csv(RES / "taxonomy_openai.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw=dict(width_ratios=[1, 1.2], wspace=0.35))
+    ax = axes[0]
+    cats = [("no shared words", S4), ("buried", S2), ("just below cut-off", S1), ("no search", MUTED)]
+    groups = [("~28 tools", b[b["size"] == "native"]), ("2,000 tools", b[b["size"] == "2000"])]
+    rows = []
+    for gi, (lab, g) in enumerate(groups):
+        left = 0.0
+        for cat, c in cats:
+            v = (g["mode"] == cat).mean()
+            ax.barh(1 - gi, v, left=left, color=c, height=0.5, label=cat if gi == 0 else None)
+            if v > 0.012:
+                ax.text(left + v / 2, 1 - gi, f"{v:.0%}", ha="center", va="center", fontsize=8, color="white" if c in (S1, S2) else INK)
+            left += v + 0.001
+            rows.append(dict(panel="bm25", group=lab, mode=cat, share_of_intent=v))
+    ax.set_yticks([1, 0], [g[0] for g in groups])
+    ax.set_xlim(0, 0.2)
+    ax.set_xticks([0, 0.05, 0.1, 0.15, 0.2])
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+    ax.set_xlabel("Share of requested tools missed, by cause")
+    ax.set_title("Anthropic BM25 (Claude's queries, replay)", fontsize=10.5)
+    ax.legend(loc="upper right", fontsize=8)
+    ax = axes[1]
+    cats = [("wrong namespace", S3), ("right namespace, not loaded", S1), ("not selected by the model", "#6250d6"), ("no search", MUTED)]
+    labels = {"ns_native": "Namespaced", "ns_all": "Namespaced, all 11", "bare": "Bare functions"}
+    for gi, cond in enumerate(["ns_native", "ns_all", "bare"]):
+        g = o[o.condition == cond]
+        left = 0.0
+        for cat, c in cats:
+            v = (g["mode"] == cat).mean()
+            ax.barh(2 - gi, v, left=left, color=c, height=0.5, label=cat if gi == 0 else None)
+            if v > 0.012:
+                ax.text(left + v / 2, 2 - gi, f"{v:.0%}", ha="center", va="center", fontsize=8, color="white" if c in (S1, S2, "#6250d6") else INK)
+            left += v + 0.001
+            rows.append(dict(panel="openai", group=labels[cond], mode=cat, share_of_intent=v))
+    ax.set_yticks([2, 1, 0], [labels[c] for c in ["ns_native", "ns_all", "bare"]])
+    ax.set_xlim(0, 0.2)
+    ax.set_xticks([0, 0.05, 0.1, 0.15, 0.2])
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+    ax.set_xlabel("Share of requested tools missed, by cause")
+    ax.set_title("OpenAI hosted tool_search (live, ~28 tools)", fontsize=10.5)
+    ax.legend(loc="upper right", fontsize=8)
+    t = b[(b["size"] == "2000") & (~b.hit) & b.outranked_by.notna()].outranked_by.value_counts(normalize=True)
+    fig.suptitle(f"How retrieval misses: mostly dilution, rarely near-synonyms ({t.get('near-synonym sibling', 0):.0%} of BM25 misses at 2,000 tools)",
+                 x=0.01, ha="left", fontsize=12, fontweight="semibold", y=1.03)
+    save(fig, "fig16_failure_taxonomy", pd.DataFrame(rows),
+         note="Bar length = miss rate for requested (intent) tools. 'Buried' = ranked more than 5 places below the cut-off. Near-synonym pairs: within-suite TF-IDF cosine >= 0.5 (results/collisions.csv).")
+
+
 def summary_table(d, sp, miss):
     g = d[d.kind == "gold"].copy()
     g["r1"], g["r5"], g["r10"] = g["rank"] <= 1, g["rank"] <= 5, g["rank"] <= 10
@@ -505,6 +635,11 @@ def main():
         fig_sensitivity()
     else:
         fig_arm_b(d); fig_calibration(); fig_query_behaviour(); fig_live_settings(); fig_live_miss()
+        for f in (fig_tokens_vs_recall, fig_latency, fig_taxonomy):
+            try:
+                f()
+            except FileNotFoundError as e:
+                print(f"   skipped {f.__name__}: {e.filename} missing")
     summary_table(d, sp, miss)
     print(miss)
 

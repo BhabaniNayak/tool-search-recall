@@ -23,11 +23,13 @@ import re
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tsr.data import CLASS_FILES, EXTRA_CLASS_FILES, RAW, ROOT, load_class_tools, load_turns  # noqa: E402
+from tsr.live import sample_turns  # noqa: E402
 from tsr.schema import to_api_tool  # noqa: E402
 
 SYSTEM = (
@@ -58,6 +60,8 @@ def fn_tool(fn: dict) -> dict:
 
 
 def build_tools(condition: str, turn, docs, ns_desc) -> list[dict]:
+    if condition == "baseline":  # every native function loaded up front, no tool_search
+        return [{k: v for k, v in fn_tool(docs[tid]).items() if k != "defer_loading"} for tid in turn.catalogue]
     if condition == "bare":
         return [fn_tool(docs[tid]) for tid in turn.catalogue] + [{"type": "tool_search"}]
     classes = list(dict.fromkeys(tid.split(".")[0] for tid in turn.catalogue))
@@ -101,7 +105,9 @@ def parse(out: list[dict]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--condition", choices=["ns_native", "ns_all", "bare"], required=True)
+    ap.add_argument("--condition", choices=["ns_native", "ns_all", "bare", "baseline"], required=True)
+    ap.add_argument("--sample", type=int, default=0, help="fixed random sample of N turns (tsr.live.sample_turns)")
+    ap.add_argument("--rep", type=int, default=0)
     ap.add_argument("--model", default="gpt-6.2-sol")
     ap.add_argument("--effort", default="medium")
     ap.add_argument("--split", default="base")
@@ -122,6 +128,8 @@ def main() -> None:
     history = {(e, t.turn): [x.query for x in ts[:i]] for e, ts in by_entry.items() for i, t in enumerate(ts)}
     if args.only_miss:
         turns = [t for t in turns if t.missing]
+    if args.sample:
+        turns = sample_turns(turns, args.sample)
     if args.limit:
         turns = turns[: args.limit]
 
@@ -147,7 +155,8 @@ def main() -> None:
     pin, pout = map(float, args.price.split(","))
     out_dir = ROOT / "results" / "openai"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"{args.run or f'{args.split}_{args.condition}_{args.model}'}.jsonl"
+    suffix = "" if (args.sample, args.rep) == (0, 0) else f"_s{args.sample}_r{args.rep}"
+    out = out_dir / f"{args.run or f'{args.split}_{args.condition}_{args.model}{suffix}'}.jsonl"
     done = set()
     if out.exists():
         done = {(r["entry"], r["turn"]) for r in map(json.loads, out.read_text().splitlines()) if r.get("ok")}
@@ -158,10 +167,13 @@ def main() -> None:
     def one(t):
         rec = dict(entry=t.entry_id, turn=t.turn, split=t.split, model=args.model, effort=args.effort,
                    condition=args.condition, query_raw=t.query, gold=t.gold, catalogue=t.catalogue,
-                   missing=t.missing)
+                   missing=t.missing, rep=args.rep, run_started=datetime.now(timezone.utc).isoformat())
         try:
+            t_start = time.perf_counter()
             r = client.responses.create(**request(t))
+            latency = time.perf_counter() - t_start
             d = r.model_dump()
+            rec.update(latency_s=latency, served_model=d.get("model"), usage=d.get("usage"))
             u = d.get("usage") or {}
             out_items = [it for it in d.get("output", []) if it.get("type") != "reasoning"]
             rec.update(ok=True, response_id=d.get("id"), status=d.get("status"), **parse(out_items),

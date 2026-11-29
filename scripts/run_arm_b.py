@@ -23,11 +23,14 @@ import json
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tsr.data import CLASS_FILES, RAW, ROOT, load_class_tools, load_turns  # noqa: E402
+from tsr.eval import Universe  # noqa: E402
+from tsr.live import catalogue_ids, sample_turns, unique_api_names  # noqa: E402
 from tsr.schema import to_api_tool  # noqa: E402
 
 MODEL = "claude-sonnet-5-5"
@@ -50,8 +53,14 @@ def raw_fn_docs() -> dict[str, dict]:
     return docs
 
 
-def build_request(turn, history: list[str], docs: dict[str, dict]) -> dict:
-    tools = [SEARCH_TOOL] + [to_api_tool(docs[tid]) for tid in turn.catalogue]
+def build_request(turn, history: list[str], docs: dict[str, dict], mode: str = "search",
+                  extra_tools: list[dict] | None = None) -> dict:
+    """mode="search": search tool + deferred native tools (+ deferred distractors);
+    mode="baseline": every native tool loaded up front, no search tool."""
+    if mode == "baseline":
+        tools = [to_api_tool(docs[tid], defer=False) for tid in turn.catalogue]
+    else:
+        tools = [SEARCH_TOOL] + [to_api_tool(docs[tid]) for tid in turn.catalogue] + (extra_tools or [])
     if history:
         earlier = "\n".join(f"{i}. {h}" for i, h in enumerate(history, 1))
         text = f"Earlier requests in this session (already handled):\n{earlier}\n\nCurrent request:\n{turn.query}"
@@ -97,6 +106,11 @@ def main() -> None:
     ap.add_argument("--run", default=None, help="output name (default: <split>_<model>)")
     ap.add_argument("--dry-run", action="store_true", help="print one request, call nothing")
     ap.add_argument("--only-miss", action="store_true", help="miss_func: only turns whose required tool is withheld")
+    ap.add_argument("--mode", choices=["search", "baseline"], default="search")
+    ap.add_argument("--size", default="native", help="catalogue size (deferred BFCL distractors added, same seeds as the replay)")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--sample", type=int, default=0, help="fixed random sample of N turns (tsr.live.sample_turns)")
+    ap.add_argument("--rep", type=int, default=0, help="repeat index (for run-to-run variance)")
     args = ap.parse_args()
 
     ct = load_class_tools()
@@ -111,12 +125,26 @@ def main() -> None:
             history[(eid, t.turn)] = [x.query for x in ts[:i]]
     if args.only_miss:
         turns = [t for t in turns if t.missing]
+    if args.sample:
+        turns = sample_turns(turns, args.sample)
     if args.limit:
         turns = turns[: args.limit]
+    extra: dict[str, list[dict]] = {}
+    if args.size != "native":
+        u = Universe.build()
+        for eid in {t.entry_id for t in turns}:
+            ids = catalogue_ids(u, by_entry[eid], eid, args.size, args.seed)
+            native = set(x for t in by_entry[eid] for x in t.catalogue + t.missing)
+            dist = [x for x in ids if x not in native]
+            names = unique_api_names(u, ids)
+            extra[eid] = [to_api_tool(u.tools[u.index[x]].raw, defer=True, name=names[x]) for x in dist]
+
+    def req_for(t):
+        return build_request(t, history[(t.entry_id, t.turn)], docs, args.mode, extra.get(t.entry_id))
 
     if args.dry_run:
         t = next(t for t in turns if history[(t.entry_id, t.turn)])
-        req = build_request(t, history[(t.entry_id, t.turn)], docs)
+        req = req_for(t)
         req["tools"] = req["tools"][:3] + [f"... {len(req['tools']) - 3} more deferred tools"]
         print(json.dumps(req, indent=2)[:4000])
         return
@@ -126,7 +154,9 @@ def main() -> None:
     client = anthropic.Anthropic(max_retries=6)
     out_dir = ROOT / "results" / "arm_b"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"{args.run or args.split + '_' + MODEL}.jsonl"
+    default = f"{args.split}_{MODEL}" + ("" if (args.mode, args.size, args.sample, args.rep) == ("search", "native", 0, 0)
+                                          else f"_{args.mode}_{args.size}_s{args.sample}_r{args.rep}")
+    out = out_dir / f"{args.run or default}.jsonl"
     done = set()
     if out.exists():
         for line in out.read_text().splitlines():
@@ -139,12 +169,18 @@ def main() -> None:
     tot = dict(inp=0, out=0, n=0, err=0)
 
     def one(t):
-        req = build_request(t, history[(t.entry_id, t.turn)], docs)
+        req = req_for(t)
         rec = dict(entry=t.entry_id, turn=t.turn, split=t.split, model=MODEL, effort=EFFORT,
-                   query_raw=t.query, gold=t.gold, catalogue=t.catalogue, missing=t.missing)
+                   query_raw=t.query, gold=t.gold, catalogue=t.catalogue, missing=t.missing,
+                   mode=args.mode, size=args.size, seed=args.seed, rep=args.rep, n_tools=len(req["tools"]),
+                   run_started=datetime.now(timezone.utc).isoformat())
         try:
+            t_start = time.perf_counter()
             resp = client.messages.create(**req)
-            rec.update(ok=True, request_id=resp._request_id, **parse(resp.to_dict()))
+            latency = time.perf_counter() - t_start
+            d = resp.to_dict()
+            rec.update(ok=True, request_id=resp._request_id, latency_s=latency, served_model=d.get("model"),
+                       usage=d.get("usage"), **parse(d))
         except anthropic.BadRequestError as e:  # not retryable: record and move on
             rec.update(ok=False, error=f"400: {e.message}")
         except anthropic.APIStatusError as e:
