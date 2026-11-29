@@ -1,0 +1,341 @@
+"""Article/paper figures for Arm A. Every figure is written as PNG (web), SVG and PDF
+(print), and its plotted numbers as figures/data/<name>.csv (the table view).
+
+Palette: reference categorical slots 1-3 (validated all-pairs, light surface);
+slot 3 is under 3:1 contrast, so every series is also direct-labelled.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import matplotlib
+import numpy as np
+import pandas as pd
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import FixedLocator, PercentFormatter  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+FIG, DATA, RES = ROOT / "figures", ROOT / "figures" / "data", ROOT / "results"
+DATA.mkdir(parents=True, exist_ok=True)
+
+SURFACE, INK, INK2, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#8a8984", "#e4e3de"
+S1, S2, S3 = "#2a78d6", "#eb6834", "#1baf7a"
+SEQ = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
+SIZES = ["native", "50", "100", "250", "500", "1000", "2000"]
+SOURCE = "BM25 (k1=1.2, b=0.75) over name, description, argument names and descriptions; query = raw user turn. BFCL multi-turn base, 200 tasks."
+
+plt.rcParams.update({
+    "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
+    "font.family": "sans-serif", "font.sans-serif": ["Inter", "Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
+    "font.size": 10, "text.color": INK, "axes.labelcolor": INK2, "axes.edgecolor": GRID,
+    "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False,
+    "axes.spines.left": False, "axes.grid": True, "axes.grid.axis": "y", "grid.color": GRID,
+    "grid.linewidth": 0.8, "lines.linewidth": 2, "lines.markersize": 6, "legend.frameon": False,
+    "legend.fontsize": 9, "axes.titlesize": 12, "axes.titleweight": "semibold", "axes.titlelocation": "left",
+    "axes.titlepad": 14, "svg.fonttype": "none", "pdf.fonttype": 42,
+})
+
+
+def save(fig, name: str, table: pd.DataFrame, note: str = SOURCE) -> None:
+    fig.text(0.01, -0.03, note, fontsize=7.5, color=MUTED, ha="left", va="top", wrap=True)
+    for ext in ("png", "svg", "pdf"):
+        fig.savefig(FIG / f"{name}.{ext}", dpi=220, bbox_inches="tight", pad_inches=0.15)
+    plt.close(fig)
+    table.to_csv(DATA / f"{name}.csv", index=False)
+    print("  ", name)
+
+
+def xsize(ax, native_n: float):
+    xs = [native_n] + [int(s) for s in SIZES[1:]]
+    ax.set_xscale("log")
+    ax.xaxis.set_major_locator(FixedLocator(xs))
+    ax.set_xticklabels([f"native\n(~{native_n:.0f})"] + SIZES[1:])
+    ax.xaxis.set_minor_locator(FixedLocator([]))
+    ax.set_xlabel("Tools in catalogue (log scale)")
+    return xs
+
+
+def pct(ax, lo=0, hi=1):
+    ax.set_ylim(lo, hi)
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+
+
+def label_end(ax, x, y, text, dy=0.0):
+    ax.annotate(text, (x, y), xytext=(8, dy), textcoords="offset points", va="center", fontsize=9, color=INK2)
+
+
+def boot_ci(df: pd.DataFrame, col: str, n: int = 1000, seed: int = 0) -> tuple[float, float]:
+    """Cluster bootstrap over tasks (entries): resample tasks, ratio of hits / golds."""
+    rng = np.random.default_rng(seed)
+    agg = df.groupby("entry")[col].agg(["sum", "count"])
+    s, c = agg["sum"].to_numpy(), agg["count"].to_numpy()
+    idx = rng.integers(0, len(agg), size=(n, len(agg)))
+    r = s[idx].sum(1) / c[idx].sum(1)
+    return float(np.quantile(r, 0.025)), float(np.quantile(r, 0.975))
+
+
+def load():
+    d = pd.read_csv(RES / "arm_a_main.csv.gz", low_memory=False)
+    d["size"] = d["size"].astype(str)
+    sp = pd.read_csv(RES / "arm_a_strip_prefix.csv.gz", low_memory=False)
+    sp["size"] = sp["size"].astype(str)
+    return d, sp
+
+
+def curve(g: pd.DataFrame, k: int = 5) -> pd.DataFrame:
+    g = g.assign(hit=g["rank"] <= k)
+    rows = []
+    for s in SIZES:
+        x = g[g["size"] == s]
+        lo, hi = boot_ci(x, "hit")
+        per_seed = x.groupby("seed")["hit"].mean()
+        rows.append(dict(size=s, recall=x["hit"].mean(), ci_lo=lo, ci_hi=hi,
+                         seed_min=per_seed.min(), seed_max=per_seed.max(), n=len(x)))
+    return pd.DataFrame(rows)
+
+
+def fig_headline(d):
+    base = d[(d.kind == "gold") & (d.split == "base") & (d.regime == "uniform")]
+    nat_n = d[(d.kind == "turn") & (d.split == "base") & (d["size"] == "native")].n_cat.mean()
+    fig, ax = plt.subplots(figsize=(7.2, 4.4))
+    xs = xsize(ax, nat_n)
+    tables = []
+    for lab, sub, c, mk in [("Intent tool (what the user asked for)", base[~base.plumbing], S1, "o"),
+                            ("Plumbing tool (login, cd, id lookup)", base[base.plumbing], S2, "s")]:
+        t = curve(sub)
+        ax.fill_between(xs, t.ci_lo, t.ci_hi, color=c, alpha=0.13, lw=0)
+        ax.plot(xs, t.recall, color=c, marker=mk, label=lab, markeredgecolor=SURFACE, markeredgewidth=1.5)
+        ax.annotate(f"{t.recall.iloc[0]:.0%}", (xs[0], t.recall.iloc[0]), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=9, color=INK)
+        label_end(ax, xs[-1], t.recall.iloc[-1], f"{t.recall.iloc[-1]:.0%}  {lab.split(' (')[0]}")
+        tables.append(t.assign(series=lab))
+    ax.axvspan(30, 50, color=MUTED, alpha=0.08, lw=0)
+    ax.text(39, 0.985, "vendor docs: selection\n\"degrades\" past 30–50", ha="center", va="top", fontsize=7.5, color=INK2)
+    pct(ax)
+    ax.set_xlim(xs[0] * 0.85, xs[-1] * 1.15)
+    ax.set_ylabel("Recall@5 of required tool")
+    ax.set_title("BM25 tool search finds the requested tool 78% of the time — 55% at 2,000 tools")
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 0.08))
+    fig.subplots_adjust(right=0.78)
+    save(fig, "fig1_recall5_vs_catalogue", pd.concat(tables))
+
+
+def fig_recall_at_k(d):
+    g = d[(d.kind == "gold") & (d.split == "base") & (d.regime == "uniform") & (~d.plumbing)]
+    ks = np.arange(1, 21)
+    fig, ax = plt.subplots(figsize=(7.2, 4.2))
+    rows = []
+    for s, c, mk in [("native", S1, "o"), ("100", S3, "D"), ("2000", S2, "s")]:
+        x = g[g["size"] == s]["rank"].to_numpy()
+        y = [(x <= k).mean() for k in ks]
+        ax.plot(ks, y, color=c, marker=mk, markersize=4.5, label=f"{s} tools" if s != "native" else "native catalogue (~28)")
+        label_end(ax, ks[-1], y[-1], f"{y[-1]:.0%}  {s}")
+        rows += [dict(size=s, k=int(k), recall=v) for k, v in zip(ks, y)]
+    ax.axvline(5, color=INK2, lw=1, ls=(0, (3, 3)))
+    ax.text(5.3, 0.06, "default top-k = 5", fontsize=8, color=INK2)
+    pct(ax)
+    ax.set_xticks([1, 3, 5, 10, 15, 20])
+    ax.set_xlabel("k (tools returned per search)")
+    ax.set_ylabel("Recall@k, intent tools")
+    ax.set_title("Returning more tools buys recall, but the gap to the native catalogue never closes")
+    ax.legend(loc="lower right", bbox_to_anchor=(1, 0.08))
+    fig.subplots_adjust(right=0.86)
+    save(fig, "fig2_recall_at_k", pd.DataFrame(rows))
+
+
+def fig_turn_level(d):
+    g = d[(d.kind == "gold") & (d.split == "base") & (d.regime == "uniform") & (~d.plumbing)].copy()
+    g["hit"] = g["rank"] <= 5
+    per = g.groupby(["size", "seed", "entry", "turn"])["hit"].agg(["all", "any"]).reset_index()
+    nat_n = d[(d.kind == "turn") & (d.split == "base") & (d["size"] == "native")].n_cat.mean()
+    fig, ax = plt.subplots(figsize=(7.2, 4.2))
+    xs = xsize(ax, nat_n)
+    rows = []
+    for col, lab, c, mk in [("any", "At least one intent tool in top 5", S3, "D"), ("all", "Every intent tool in top 5", S1, "o")]:
+        y = [per[per["size"] == s][col].mean() for s in SIZES]
+        ax.plot(xs, y, color=c, marker=mk, label=lab, markeredgecolor=SURFACE, markeredgewidth=1.5)
+        label_end(ax, xs[-1], y[-1], f"{y[-1]:.0%}  {'any' if col == 'any' else 'all'}")
+        ax.annotate(f"{y[0]:.0%}", (xs[0], y[0]), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=9)
+        rows += [dict(metric=col, size=s, value=v) for s, v in zip(SIZES, y)]
+    pct(ax)
+    ax.set_xlim(xs[0] * 0.85, xs[-1] * 1.15)
+    ax.set_ylabel("Share of user turns")
+    ax.set_title("Per turn: how often one search returns everything the turn needs")
+    ax.legend(loc="lower left")
+    fig.subplots_adjust(right=0.85)
+    save(fig, "fig3_turn_level_success", pd.DataFrame(rows))
+
+
+def fig_regime_and_prefix(d, sp):
+    nat_n = d[(d.kind == "turn") & (d.split == "base") & (d["size"] == "native")].n_cat.mean()
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2), sharey=True)
+    rows = []
+    specs = [
+        (axes[0], "Distractor source", [
+            ("Random BFCL tools (any domain)", d[(d.split == "base") & (d.regime == "uniform")], S1, "o"),
+            ("Same-suite tools first", d[(d.split == "base") & (d.regime == "in_domain_first")], S2, "s")]),
+        (axes[1], "Namespace text in descriptions", [
+            ("With 'This tool belongs to the X API' prefix", d[(d.split == "base") & (d.regime == "uniform")], S1, "o"),
+            ("Prefix stripped", sp[sp.regime == "uniform"], S2, "s")]),
+    ]
+    for ax, title, series in specs:
+        xs = xsize(ax, nat_n)
+        for lab, x, c, mk in series:
+            g = x[(x.kind == "gold") & (~x.plumbing)]
+            t = curve(g)
+            ax.plot(xs, t.recall, color=c, marker=mk, label=lab, markeredgecolor=SURFACE, markeredgewidth=1.5)
+            ax.fill_between(xs, t.ci_lo, t.ci_hi, color=c, alpha=0.12, lw=0)
+            rows.append(t.assign(panel=title, series=lab))
+        ax.set_title(title, fontsize=11)
+        ax.legend(loc="lower left")
+        pct(ax)
+    axes[0].set_ylabel("Recall@5, intent tools")
+    fig.suptitle("Catalogue size drives the drop — not the kind of distractor, not the namespace prefix",
+                 x=0.01, ha="left", fontsize=12, fontweight="semibold", y=1.02)
+    save(fig, "fig4_distractors_and_prefix", pd.concat(rows))
+
+
+def fig_per_class(d):
+    g = d[(d.kind == "gold") & (d.split == "base") & (d.regime == "uniform") & (~d.plumbing)].copy()
+    g["cls"] = g.tool.str.split(".").str[0]
+    g["hit"] = g["rank"] <= 5
+    t = g[g["size"].isin(["native", "2000"])].groupby(["cls", "size"])["hit"].mean().unstack()
+    n = g[g["size"] == "native"].groupby("cls").size()
+    t = t.assign(n=n).sort_values("native")
+    fig, ax = plt.subplots(figsize=(7.2, 4.4))
+    y = np.arange(len(t))
+    ax.hlines(y, t["2000"], t["native"], color=GRID, lw=3)
+    ax.plot(t["native"], y, "o", color=S1, markersize=8, label="native catalogue", markeredgecolor=SURFACE, markeredgewidth=1.5)
+    ax.plot(t["2000"], y, "s", color=S2, markersize=8, label="2,000 tools", markeredgecolor=SURFACE, markeredgewidth=1.5)
+    for yi, (cls, r) in enumerate(t.iterrows()):
+        ax.annotate(f"{r['native']:.0%}", (r["native"], yi), xytext=(9, 0), textcoords="offset points", va="center", fontsize=8.5)
+        ax.annotate(f"{r['2000']:.0%}", (r["2000"], yi), xytext=(-9, 0), textcoords="offset points", va="center", ha="right", fontsize=8.5, color=INK2)
+    ax.set_yticks(y, [f"{c}  (n={int(r.n)})" for c, r in t.iterrows()])
+    ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_xlim(0, 1.08)
+    ax.set_xlabel("Recall@5, intent tools")
+    ax.set_title("Every tool suite loses 14–32 points between its native catalogue and 2,000 tools")
+    ax.legend(loc="lower right")
+    save(fig, "fig5_per_suite", t.reset_index())
+
+
+def fig_hard_tools(d):
+    g = d[(d.kind == "gold") & (d.split == "base") & (d.regime == "uniform") & (~d.plumbing) & (d["size"] == "native")].copy()
+    g["hit"] = g["rank"] <= 5
+    t = g.groupby("tool")["hit"].agg(["mean", "count"]).query("count >= 5").sort_values("mean").head(15)
+    fig, ax = plt.subplots(figsize=(7.2, 5.0))
+    y = np.arange(len(t))[::-1]
+    ax.barh(y, t["mean"], color=S1, height=0.62)
+    for yi, (tool, r) in zip(y, t.iterrows()):
+        ax.text(r["mean"] + 0.01, yi, f"{r['mean']:.0%}  ({int(r['count'])} uses)", va="center", fontsize=8.5, color=INK2)
+    ax.set_yticks(y, [x.replace(".", " · ") for x in t.index], fontsize=8.5)
+    ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("Recall@5 on the native catalogue")
+    ax.set_title("Tools BM25 misses even with no distractors")
+    save(fig, "fig6_hardest_tools", t.reset_index())
+
+
+def fig_miss(d):
+    m = d[(d.split == "miss_func") & (d.regime == "uniform") & (d["size"] == "native")]
+    absent = m[(m.kind == "turn") & (m.is_miss)].set_index(["entry", "turn"])["top1"]
+    present = m[m.kind == "miss_restored"].groupby(["entry", "turn"])["top1"].max()
+    j = pd.concat({"absent": absent, "present": present}, axis=1).dropna()
+    nonempty = (j["absent"] > 0).mean()
+    # ROC of 'flag a miss when top-1 score < threshold'
+    lab = np.r_[np.ones(len(j)), np.zeros(len(j))]
+    sc = -np.r_[j["absent"], j["present"]]
+    order = np.argsort(-sc)
+    tpr = np.cumsum(lab[order]) / lab.sum()
+    fpr = np.cumsum(1 - lab[order]) / (1 - lab).sum()
+    auc = np.trapz(np.r_[0, tpr], np.r_[0, fpr])
+    drop = (j["present"] - j["absent"])
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2))
+    ax = axes[0]
+    bins = np.linspace(0, max(j.max()) * 1.02, 30)
+    ax.hist(j["present"], bins=bins, histtype="step", lw=2, color=S1, label="required tool present")
+    ax.hist(j["absent"], bins=bins, histtype="step", lw=2, color=S2, label="required tool withheld")
+    ax.set_xlabel("Top-1 BM25 score for the same user turn")
+    ax.set_ylabel("Turns")
+    ax.set_title("Same query, tool present vs withheld", fontsize=11)
+    ax.legend(loc="upper right")
+    ax = axes[1]
+    ax.plot(fpr, tpr, color=S1)
+    ax.plot([0, 1], [0, 1], color=MUTED, lw=1, ls=(0, (3, 3)))
+    ax.text(0.55, 0.2, f"AUC = {auc:.2f}", fontsize=11, color=INK)
+    ax.set_xlabel("False alarm rate (tool present, flagged missing)")
+    ax.set_ylabel("Detection rate (tool withheld, flagged)")
+    ax.set_title("Can a score threshold detect a miss?", fontsize=11)
+    ax.grid(axis="x", visible=True)
+    fig.suptitle(f"On a miss, BM25 still returns tools on {nonempty:.0%} of turns — and its score barely tells you",
+                 x=0.01, ha="left", fontsize=12, fontweight="semibold", y=1.02)
+    save(fig, "fig7_miss_detection", j.reset_index().assign(score_drop=drop.values),
+         note=f"BFCL multi-turn miss_func, 200 withheld-tool turns, native catalogue. Paired: each turn scored with and without the withheld tool. Median score drop {drop.median():.2f}.")
+    return dict(nonempty=nonempty, auc=auc)
+
+
+def fig_sensitivity():
+    s = pd.read_csv(RES / "sensitivity.csv")
+    s["size"] = s["size"].astype(str)
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.0), gridspec_kw=dict(width_ratios=[1.1, 1], wspace=0.55))
+    ax = axes[0]
+    h = s[(s.sweep == "k1_b") & (s["size"] == "1000")].pivot(index="k1", columns="b", values="recall5")
+    from matplotlib.colors import LinearSegmentedColormap
+    cmap = LinearSegmentedColormap.from_list("seq", SEQ)
+    im = ax.imshow(h.values, cmap=cmap, aspect="auto", origin="lower", vmin=0.4, vmax=0.65)
+    for i in range(h.shape[0]):
+        for j in range(h.shape[1]):
+            v = h.values[i, j]
+            ax.text(j, i, f"{v:.0%}", ha="center", va="center", fontsize=8.5, color="white" if v > 0.55 else INK)
+    ax.set_xticks(range(h.shape[1]), [f"{x:g}" for x in h.columns]); ax.set_yticks(range(h.shape[0]), [f"{x:g}" for x in h.index])
+    ax.set_xlabel("b (length normalisation)"); ax.set_ylabel("k1 (term saturation)")
+    ax.grid(False)
+    ax.add_patch(plt.Rectangle((h.columns.get_loc(0.75) - 0.5, h.index.get_loc(1.2) - 0.5), 1, 1, fill=False, ec=INK, lw=1.5))
+    ax.set_title("Recall@5 at 1,000 tools across BM25 settings", fontsize=11)
+    ax = axes[1]
+    t = s[s.sweep == "tokenizer"].pivot(index="tokenizer", columns="size", values="recall5").reindex(
+        ["default", "+stopwords", "+stem", "+stopwords+stem", "no identifier split"])
+    y = np.arange(len(t))[::-1]
+    ax.hlines(y, t["1000"], t["native"], color=GRID, lw=3)
+    ax.plot(t["native"], y, "o", color=S1, markersize=8, label="native", markeredgecolor=SURFACE, markeredgewidth=1.5)
+    ax.plot(t["1000"], y, "s", color=S2, markersize=8, label="1,000 tools", markeredgecolor=SURFACE, markeredgewidth=1.5)
+    ax.set_yticks(y, t.index)
+    ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_xlim(0.4, 0.9)
+    ax.set_title("Tokeniser choices (k1=1.2, b=0.75)", fontsize=11)
+    ax.legend(loc="lower left")
+    fig.suptitle("Undocumented BM25 settings move recall at 1,000 tools between 47% and 61% — the drop with scale holds in every setting",
+                 x=0.01, ha="left", fontsize=12, fontweight="semibold", y=1.02)
+    save(fig, "fig8_sensitivity", s, note="base split, uniform distractors, seeds 0-2. Boxed cell = default (k1=1.2, b=0.75).")
+
+
+def summary_table(d, sp, miss):
+    g = d[d.kind == "gold"].copy()
+    g["r1"], g["r5"], g["r10"] = g["rank"] <= 1, g["rank"] <= 5, g["rank"] <= 10
+    t = g.groupby(["split", "regime", "plumbing", "size"])[["r1", "r5", "r10"]].mean().reset_index()
+    t["size"] = pd.Categorical(t["size"], SIZES, ordered=True)
+    t = t.sort_values(["split", "regime", "plumbing", "size"])
+    t.to_csv(RES / "summary_recall.csv", index=False)
+    s = sp[sp.kind == "gold"].assign(r5=lambda x: x["rank"] <= 5).groupby(["regime", "plumbing", "size"])["r5"].mean()
+    s.to_csv(RES / "summary_strip_prefix.csv")
+    (RES / "summary_miss.txt").write_text(f"nonempty_on_miss={miss['nonempty']:.4f}\nauc_top1_score={miss['auc']:.4f}\n")
+
+
+def main():
+    d, sp = load()
+    print("figures:")
+    fig_headline(d); fig_recall_at_k(d); fig_turn_level(d); fig_regime_and_prefix(d, sp)
+    fig_per_class(d); fig_hard_tools(d)
+    miss = fig_miss(d)
+    fig_sensitivity()
+    summary_table(d, sp, miss)
+    print(miss)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

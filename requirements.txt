@@ -1,0 +1,6 @@
+# Python 3.11.4 (results were produced with these exact versions)
+numpy==1.26.4
+scipy==1.11.2
+pandas==3.0.2
+matplotlib==3.7.2
+pytest>=7
