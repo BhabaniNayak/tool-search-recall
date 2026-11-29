@@ -10,11 +10,13 @@ catalogue. Published accuracy figures so far are single points: vendor-run,
 end-to-end, or at an unstated catalogue size. This repo produces the **curve**, and
 separates the retriever's losses from the losses in writing the query.
 
-| Arm | Query | Status | API cost |
+| Arm | What | Status | API cost |
 |---|---|---|---|
-| A | raw user turn | done | $0 |
-| B | written by Claude (Sonnet 5.5) using the live search tool | done | $6.40 |
+| A | raw user turn as the BM25 query | done | $0 |
+| B | Claude (Sonnet 5.5) writes queries for the live `tool_search_tool_bm25` | done | $6.40 |
 | C | live tool vs this repo's BM25 on identical queries | done for native catalogues (from Arm B) | included above |
+| OpenAI | GPT (gpt-6.2-sol) with hosted `tool_search`: namespaced, all-11 namespaces, bare functions | done | ~$13 |
+| Miss | live behaviour on 200 withheld-tool turns, both vendors | done | $3.19 + ~$2.36 |
 
 ## Headline
 
@@ -63,6 +65,55 @@ user asked for. Bands in the figures are 95% cluster-bootstrap CIs over tasks.
 7. **End to end, the model's first tool call is a required tool on 57% of turns.**
    This is a strict metric: a sensible `pwd` before `ls` counts as wrong.
 
+### Three settings of the dial, live (native catalogues)
+
+The vendors differ in **how much the selecting step sees before searching**. All
+runs below are live API calls on the same 734 turns, with the same tool text and
+context. Recall here means the gold tool was among the tools the search actually
+loaded that turn.
+
+| Setting | What the selector sees first | Intent recall | Plumbing recall | Tools loaded / turn | First call correct |
+|---|---|---|---|---|---|
+| Anthropic BM25 (Claude writes a query) | nothing | 91.0% | 45.1% | 5.9 | 57% |
+| OpenAI namespaced | 2–4 namespace descriptions | **95.4%** | 59.1% | 7.8 | 48% |
+| OpenAI namespaced, all 11 suites | 11 namespace descriptions | 94.2% | 57.3% | 8.1 | 47% |
+| OpenAI bare functions (Google's setting) | every tool's name + description | 93.6% | **64.0%** | **2.6** | 48% |
+
+![Live settings](figures/fig12_live_settings.png)
+
+- **Seeing the names buys precision.** With bare functions the model picks tools
+  by name: 94% recall from 2.6 loaded tools, against 91% from 5.9 for blind BM25.
+  It also finds more plumbing tools (64% vs 45%), because it can see that `cd`
+  exists.
+- **OpenAI's hosted search works in two stages, but only one is documented.**
+  Each `tool_search_call` carries `paths` (the namespaces chosen) **and an
+  undocumented `query`**. The server then returns up to 8 tools from inside those
+  namespaces. The model picked the right namespace 98% of the time (96% among 11).
+- **With bare functions, `paths` are function names**, so no retriever is involved.
+- **Caveats:** the models differ (Claude vs GPT) and so do the tokenisers, so this
+  compares *shipped systems*, not retrieval algorithms in isolation. The models'
+  first-call habits also differ: GPT often calls `pwd` or `ls` first.
+
+### On a miss (live, 200 withheld-tool turns per system)
+
+| | Stopped and told the user | Called another tool | Searches that came back empty |
+|---|---|---|---|
+| Anthropic BM25 | **32%** | 68% | 5.2% |
+| OpenAI namespaced | 16% | 84% | 13.4% |
+| OpenAI bare functions | 14% | 86% | 1.0% |
+
+- **An empty result is rare, and an empty turn is rarer.** At most 1 of 200 miss
+  turns per system had *every* search come back empty: the model keeps
+  rephrasing until something comes back. So detecting a missing tool is the
+  model's job, not the search's.
+- **Claude stops and says so twice as often.** It often lists the tools it does
+  have. Claude also searches more on a miss (2.3 searches per turn against 1.4
+  normally), which roughly doubles its per-turn cost.
+- **"Called another tool"** includes reasonable exploration (`ls`, `pwd`) as well
+  as wrong substitutes. Only the first response is observed.
+
+![Miss behaviour](figures/fig13_live_miss_behaviour.png)
+
 ### Calibration against the live tool (Arm C on native catalogues)
 
 Anthropic documents which fields are indexed (name, description, argument names,
@@ -106,6 +157,8 @@ numbers in `figures/data/<name>.csv`.
 | 9 | `fig9_arm_a_vs_arm_b` | **Raw turn vs model-written queries vs all searches** |
 | 10 | `fig10_live_calibration` | Offline BM25 agreement with the live tool |
 | 11 | `fig11_query_behaviour` | Searches per turn; query length vs request length |
+| 12 | `fig12_live_settings` | **Live: Anthropic BM25 vs OpenAI namespaced / all-11 / bare** |
+| 13 | `fig13_live_miss_behaviour` | Live: what each system does when the tool is missing |
 | 8 | `appendix_default_bm25/fig8_sensitivity` | k1 × b and tokeniser sweep (default config) |
 
 ## Method
@@ -160,7 +213,19 @@ thinking):
   call, so the live API never ran them. They still count in the replay.
 
 **`miss_func`.** BFCL withholds one tool until the turn after the user asks for it.
-That turn is scored with the tool withheld and with it put back.
+Offline, that turn is scored with the tool withheld and with it put back. Live,
+both vendors are run on those 200 turns with the tool absent.
+
+**OpenAI arm.** Responses API, `gpt-6.2-sol` (priced the same as Sonnet 5.5,
+$2/$10 per million tokens), reasoning effort `medium`, hosted `{"type":
+"tool_search"}`, `store: false`.
+- **Namespaces** use BFCL's own file names. Each namespace's description is the
+  one-sentence suite summary BFCL already puts at the start of every tool
+  description.
+- **Functions** are `defer_loading: true`, with text identical to the Claude run.
+- **Recorded:** only the first response, including the raw output items.
+- **Scoring:** `scripts/score_openai.py` scores Claude and OpenAI on the same
+  footing, from the tools each search loaded.
 
 ## Reproduce
 
@@ -173,12 +238,15 @@ make figures       # calibrated set + default-config appendix
 make test
 ```
 
-Re-running the Arm B API calls (about $6.50, needs `ANTHROPIC_API_KEY` in `.env`)
-is optional, because the raw responses are committed in
-`results/arm_b/base_claude-sonnet-5-5.jsonl`:
+Re-running the live API calls is optional, because every raw response is
+committed (`results/arm_b/*.jsonl`, `results/openai/*.jsonl`). The calls need
+`ANTHROPIC_API_KEY` and `OPENAI_API_KEY` in `.env`:
 
 ```bash
-make arm-b
+make arm-b          # ~$6.50
+make arm-b-miss     # ~$3.20
+make openai         # ~$13
+make score-live
 ```
 
 All offline steps are deterministic, and a re-run gives byte-identical results.
@@ -209,8 +277,12 @@ Tested with the versions in `requirements.txt`.
 
 ## Roadmap
 
-- Live Arm C at 1,000–2,000 tools on a subsample, to check the replay at scale.
-- OpenAI and Google tool-search arms (the other two columns of the comparison).
+- Live runs at 1,000–2,000 tools (Anthropic BM25 and OpenAI bare functions) on a
+  subsample, to check the offline replay at scale.
+- Google's tool retrieval, measured directly (the bare-function arm is its proxy).
+- Swap the models (GPT on the Anthropic tool isn't possible, but Claude at
+  different effort levels, or other GPT tiers) to separate system effects from
+  model effects.
 - Multi-step Arm B: return the search results and let the model search again.
 - A larger distractor corpus (ToolRet, 43k tools) to test "thousands of tools".
 - Phase 2: hand-labelled twin utterances (knowledge phrasing vs account phrasing).
@@ -219,8 +291,8 @@ Tested with the versions in `requirements.txt`.
 
 ```
 src/tsr/        bm25.py (retriever + configs), data.py (BFCL, plumbing list), eval.py (Arm A), schema.py (BFCL -> API tools)
-scripts/        fetch_data.sh, run_arm_a.py, run_arm_b.py, score_arm_b.py, calibrate_live.py, sensitivity.py, make_figures.py
-results/        per-instance ranks (csv.gz), Arm B raw responses (jsonl), calibration grid, summaries
+scripts/        fetch_data.sh, run_arm_a.py, run_arm_b.py, score_arm_b.py, calibrate_live.py, run_openai.py, score_openai.py, sensitivity.py, make_figures.py
+results/        per-instance ranks (csv.gz), raw live responses (arm_b/, openai/), calibration grid, live comparison, summaries
 figures/        png/svg/pdf + data/*.csv; appendix_default_bm25/
 tests/          BM25 / tokeniser unit tests
 ```

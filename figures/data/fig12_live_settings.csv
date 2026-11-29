@@ -1,0 +1,5 @@
+condition,system,sees,intent,plumbing,tools_loaded,input_tokens
+bm25_native,Anthropic BM25,sees nothing; Claude writes a query,0.9102564102564102,0.45121951219512196,5.912448700410397,3311.231607629428
+ns_native,OpenAI namespaced,sees 2–4 namespace descriptions,0.9540598290598291,0.5914634146341463,7.822161422708619,1523.850136239782
+ns_all,"OpenAI namespaced, all 11",sees 11 namespace descriptions,0.9423076923076923,0.573170731707317,8.062927496580027,1973.267029972752
+bare,OpenAI bare functions,sees every tool's name + description,0.9358974358974359,0.6402439024390244,2.5690834473324213,2596.5108991825614

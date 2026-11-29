@@ -1,0 +1,4 @@
+system,kind,input_tokens,output_tokens,n_searches,empty_searches,any_empty,all_empty,called_tool,searched,n,empty_search_share
+Anthropic BM25,miss,6351.58,326.16,2.33,0.12,0.11,0.0,0.675,0.995,200,0.0515021459227467
+OpenAI namespaced,miss,2338.82,114.09,2.245,0.3,0.235,0.0,0.84,1.0,200,0.133630289532294
+OpenAI bare functions,miss,2615.855,78.62,1.025,0.01,0.01,0.005,0.86,0.98,200,0.0097560975609756

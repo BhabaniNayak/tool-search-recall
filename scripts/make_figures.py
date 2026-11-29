@@ -418,6 +418,71 @@ def fig_query_behaviour():
          note="claude-sonnet-5-5, effort medium, 734 BFCL base turns, live tool_search_tool_bm25_20251119; first response only.")
 
 
+LIVE_ORDER = [("bm25_native", "Anthropic BM25", "sees nothing; Claude writes a query"),
+              ("ns_native", "OpenAI namespaced", "sees 2–4 namespace descriptions"),
+              ("ns_all", "OpenAI namespaced, all 11", "sees 11 namespace descriptions"),
+              ("bare", "OpenAI bare functions", "sees every tool's name + description")]
+
+
+def fig_live_settings():
+    d = pd.read_csv(RES / "live_comparison.csv.gz")
+    summ = pd.read_csv(RES / "live_summary.csv")
+    rows = []
+    for cond, label, sees in LIVE_ORDER:
+        x = d[d.condition == cond]
+        turns = x.groupby(["entry", "turn"]).n_loaded.first()
+        tok = summ[(summ.system == label) & (summ.kind == "base")].input_tokens.iloc[0]
+        rows.append(dict(condition=cond, system=label, sees=sees, intent=x[~x.plumbing].hit_loaded.mean(),
+                         plumbing=x[x.plumbing].hit_loaded.mean(), tools_loaded=turns.mean(), input_tokens=tok))
+    t = pd.DataFrame(rows)
+    fig, axes = plt.subplots(1, 4, figsize=(13, 3.6), sharey=True, gridspec_kw=dict(wspace=0.12))
+    y = np.arange(len(t))[::-1]
+    panels = [("intent", "Intent-tool recall", True, (0, 1.18), [0, 0.5, 1.0]),
+              ("plumbing", "Plumbing-tool recall", True, (0, 1.18), [0, 0.5, 1.0]),
+              ("tools_loaded", "Tools loaded per turn", False, (0, 11), [0, 5, 10]),
+              ("input_tokens", "Input tokens per turn", False, (0, 4400), [0, 2000, 4000])]
+    for ax, (col, title, is_pct, lim, ticks) in zip(axes, panels):
+        ax.barh(y, t[col], color=S1, height=0.6)
+        for yi, v in zip(y, t[col]):
+            ax.text(v + lim[1] * 0.02, yi, f"{v:.0%}" if is_pct else f"{v:,.1f}" if col == "tools_loaded" else f"{v:,.0f}",
+                    va="center", fontsize=8.5)
+        ax.set_xlim(*lim)
+        ax.set_xticks(ticks)
+        ax.set_title(title, fontsize=10.5)
+        ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+        if is_pct:
+            ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    axes[0].set_yticks(y, [f"{r.system}\n{r.sees}" for r in t.itertuples()], fontsize=8.5)
+    fig.suptitle("Seeing every tool's name, the model loads 2.6 tools for 94% recall; blind BM25 loads 5.9 for 91%",
+                 x=0.01, ha="left", fontsize=12, fontweight="semibold", y=1.04)
+    save(fig, "fig12_live_settings", t,
+         note="Live APIs, native BFCL catalogues, 734 turns. Anthropic: claude-sonnet-5-5 + tool_search_tool_bm25_20251119. OpenAI: gpt-6.2-sol + hosted tool_search. "
+              "Models and tokenisers differ, so token counts are indicative. Recall = gold tool among the tools the search loaded that turn.")
+
+
+def fig_live_miss():
+    summ = pd.read_csv(RES / "live_summary.csv")
+    m = summ[summ.kind == "miss"].set_index("system").reindex([l for _, l, _ in LIVE_ORDER if l != "OpenAI namespaced, all 11"])
+    fig, ax = plt.subplots(figsize=(8.6, 3.2))
+    y = np.arange(len(m))[::-1]
+    stop = 1 - m.called_tool
+    ax.barh(y, stop, color=S1, height=0.56, label="stopped and told the user")
+    ax.barh(y, m.called_tool, left=stop + 0.004, color=S2, height=0.56, label="called a different tool")
+    for yi, sv, cv, e in zip(y, stop, m.called_tool, m.empty_search_share):
+        ax.text(sv / 2, yi, f"{sv:.0%}", ha="center", va="center", fontsize=9, color="white")
+        ax.text(sv + cv / 2, yi, f"{cv:.0%}", ha="center", va="center", fontsize=9, color=INK)
+        ax.text(1.03, yi, f"{e:.0%} of searches\ncame back empty", va="center", fontsize=8, color=INK2)
+    ax.set_yticks(y, m.index, fontsize=9)
+    ax.set_xlim(0, 1.0)
+    ax.grid(False)
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_xlabel("First response on the 200 turns whose required tool was withheld (BFCL miss_func)")
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2)
+    ax.set_title("On a miss, search almost never comes back empty — so the model must notice the gap itself", pad=30)
+    save(fig, "fig13_live_miss_behaviour", m.reset_index(),
+         note="Live APIs. At most 1 of 200 miss turns per system had every search return empty; the model rephrased until something came back. Only the first response is observed.")
+
+
 def summary_table(d, sp, miss):
     g = d[d.kind == "gold"].copy()
     g["r1"], g["r5"], g["r10"] = g["rank"] <= 1, g["rank"] <= 5, g["rank"] <= 10
@@ -439,7 +504,7 @@ def main():
     if BM == "default":
         fig_sensitivity()
     else:
-        fig_arm_b(d); fig_calibration(); fig_query_behaviour()
+        fig_arm_b(d); fig_calibration(); fig_query_behaviour(); fig_live_settings(); fig_live_miss()
     summary_table(d, sp, miss)
     print(miss)
 

@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="676.938431pt" height="277.08525pt" viewBox="0 0 676.938431 277.08525" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-29T13:42:20.098543</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 277.08525 
+L 676.938431 277.08525 
+L 676.938431 0 
+L 0 0 
+z
+" style="fill: #fcfcfb"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 107.829531 226.97925 
+L 587.709531 226.97925 
+L 587.709531 49.57125 
+L 107.829531 49.57125 
+z
+" style="fill: #fcfcfb"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 107.829531 92.91525 
+L 263.790531 92.91525 
+L 263.790531 57.63525 
+L 107.829531 57.63525 
+z
+" clip-path="url(#pf8fee4c953)" style="fill: #2a78d6"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 107.829531 155.91525 
+L 184.610331 155.91525 
+L 184.610331 120.63525 
+L 107.829531 120.63525 
+z
+" clip-path="url(#pf8fee4c953)" style="fill: #2a78d6"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 107.829531 218.91525 
+L 175.012731 218.91525 
+L 175.012731 183.63525 
+L 107.829531 183.63525 
+z
+" clip-path="url(#pf8fee4c953)" style="fill: #2a78d6"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 265.710051 92.91525 
+L 589.629051 92.91525 
+L 589.629051 57.63525 
+L 265.710051 57.63525 
+z
+" clip-path="url(#pf8fee4c953)" style="fill: #eb6834"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 186.529851 155.91525 
+L 589.629051 155.91525 
+L 589.629051 120.63525 
+L 186.529851 120.63525 
+z
+" clip-path="url(#pf8fee4c953)" style="fill: #eb6834"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 176.932251 218.91525 
+L 589.629051 218.91525 
+L 589.629051 183.63525 
+L 176.932251 183.63525 
+z
+" clip-path="url(#pf8fee4c953)" style="fill: #eb6834"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m4669ad1b45" d="M 0 0 
+L 0 3.5 
+" style="stroke: #52514e; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m4669ad1b45" x="107.829531" y="226.97925" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="fill: #52514e; font: 10px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="107.829531" y="241.119875" transform="rotate(-0 107.829531 241.119875)">0%</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m4669ad1b45" x="203.805531" y="226.97925" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="fill: #52514e; font: 10px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="203.805531" y="241.119875" transform="rotate(-0 203.805531 241.119875)">20%</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m4669ad1b45" x="299.781531" y="226.97925" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="fill: #52514e; font: 10px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="299.781531" y="241.119875" transform="rotate(-0 299.781531 241.119875)">40%</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m4669ad1b45" x="395.757531" y="226.97925" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="fill: #52514e; font: 10px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="395.757531" y="241.119875" transform="rotate(-0 395.757531 241.119875)">60%</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m4669ad1b45" x="491.733531" y="226.97925" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="fill: #52514e; font: 10px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="491.733531" y="241.119875" transform="rotate(-0 491.733531 241.119875)">80%</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m4669ad1b45" x="587.709531" y="226.97925" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="fill: #52514e; font: 10px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="587.709531" y="241.119875" transform="rotate(-0 587.709531 241.119875)">100%</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="fill: #52514e; font: 10px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="347.769531" y="254.399562" transform="rotate(-0 347.769531 254.399562)">First response on the 200 turns whose required tool was withheld (BFCL miss_func)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <defs>
+       <path id="md992a9a226" d="M 0 0 
+L -3.5 0 
+" style="stroke: #52514e; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#md992a9a226" x="107.829531" y="75.27525" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="fill: #52514e; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end" x="100.829531" y="78.488531" transform="rotate(-0 100.829531 78.488531)">Anthropic BM25</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#md992a9a226" x="107.829531" y="138.27525" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="fill: #52514e; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end" x="100.829531" y="141.564469" transform="rotate(-0 100.829531 141.564469)">OpenAI namespaced</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#md992a9a226" x="107.829531" y="201.27525" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="fill: #52514e; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end" x="100.829531" y="204.564469" transform="rotate(-0 100.829531 204.564469)">OpenAI bare functions</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_9">
+    <path d="M 107.829531 226.97925 
+L 587.709531 226.97925 
+" style="fill: none; stroke: #e4e3de; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="fill: #ffffff; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="185.810031" y="77.601891" transform="rotate(-0 185.810031 77.601891)">32%</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: #0b0b0b; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="425.750031" y="77.601891" transform="rotate(-0 425.750031 77.601891)">68%</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #52514e; font: 8px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(602.105931 73.08775)">5% of searches</text>
+    <text style="fill: #52514e; font: 8px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(602.105931 81.519)">came back empty</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #ffffff; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="146.219931" y="140.601891" transform="rotate(-0 146.219931 140.601891)">16%</text>
+   </g>
+   <g id="text_15">
+    <text style="fill: #0b0b0b; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="386.159931" y="140.601891" transform="rotate(-0 386.159931 140.601891)">84%</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #52514e; font: 8px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(602.105931 136.08775)">13% of searches</text>
+    <text style="fill: #52514e; font: 8px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(602.105931 144.519)">came back empty</text>
+   </g>
+   <g id="text_17">
+    <text style="fill: #ffffff; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="141.421131" y="203.601891" transform="rotate(-0 141.421131 203.601891)">14%</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #0b0b0b; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="381.361131" y="203.601891" transform="rotate(-0 381.361131 203.601891)">86%</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #52514e; font: 8px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(602.105931 199.08775)">1% of searches</text>
+    <text style="fill: #52514e; font: 8px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(602.105931 207.519)">came back empty</text>
+   </g>
+   <g id="text_20">
+    <text style="fill: #0b0b0b; font: 600 12px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="107.829531" y="19.57125" transform="rotate(-0 107.829531 19.57125)">On a miss, search almost never comes back empty — so the model must notice the gap itself</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_10">
+     <path d="M 115.929531 39.697969 
+L 133.929531 39.697969 
+L 133.929531 33.397969 
+L 115.929531 33.397969 
+z
+" style="fill: #2a78d6"/>
+    </g>
+    <g id="text_21">
+     <text style="fill: #0b0b0b; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="141.129531" y="39.697969" transform="rotate(-0 141.129531 39.697969)">stopped and told the user</text>
+    </g>
+    <g id="patch_11">
+     <path d="M 262.996562 39.697969 
+L 280.996562 39.697969 
+L 280.996562 33.397969 
+L 262.996562 33.397969 
+z
+" style="fill: #eb6834"/>
+    </g>
+    <g id="text_22">
+     <text style="fill: #0b0b0b; font: 9px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="288.196562" y="39.697969" transform="rotate(-0 288.196562 39.697969)">called a different tool</text>
+    </g>
+   </g>
+  </g>
+  <g id="text_23">
+   <text style="fill: #8a8984; font: 7.5px 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="36.621531" y="264.717281" transform="rotate(-0 36.621531 264.717281)">Live APIs. At most 1 of 200 miss turns per system had every search return empty; the model rephrased until something came back. Only the first response is observed.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pf8fee4c953">
+   <rect x="107.829531" y="49.57125" width="479.88" height="177.408"/>
+  </clipPath>
+ </defs>
+</svg>

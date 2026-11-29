@@ -96,6 +96,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--run", default=None, help="output name (default: <split>_<model>)")
     ap.add_argument("--dry-run", action="store_true", help="print one request, call nothing")
+    ap.add_argument("--only-miss", action="store_true", help="miss_func: only turns whose required tool is withheld")
     args = ap.parse_args()
 
     ct = load_class_tools()
@@ -108,6 +109,8 @@ def main() -> None:
     for eid, ts in by_entry.items():
         for i, t in enumerate(ts):
             history[(eid, t.turn)] = [x.query for x in ts[:i]]
+    if args.only_miss:
+        turns = [t for t in turns if t.missing]
     if args.limit:
         turns = turns[: args.limit]
 
@@ -138,7 +141,7 @@ def main() -> None:
     def one(t):
         req = build_request(t, history[(t.entry_id, t.turn)], docs)
         rec = dict(entry=t.entry_id, turn=t.turn, split=t.split, model=MODEL, effort=EFFORT,
-                   query_raw=t.query, gold=t.gold, catalogue=t.catalogue)
+                   query_raw=t.query, gold=t.gold, catalogue=t.catalogue, missing=t.missing)
         try:
             resp = client.messages.create(**req)
             rec.update(ok=True, request_id=resp._request_id, **parse(resp.to_dict()))
