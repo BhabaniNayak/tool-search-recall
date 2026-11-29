@@ -1,0 +1,16 @@
+tool,mean,count
+TradingBot.get_account_info,0.14285714285714285,14
+GorillaFileSystem.cat,0.21052631578947367,19
+VehicleControlAPI.lockDoors,0.3333333333333333,42
+VehicleControlAPI.gallon_to_liter,0.3333333333333333,6
+VehicleControlAPI.set_navigation,0.4166666666666667,12
+MathAPI.mean,0.4444444444444444,9
+TradingBot.get_stock_info,0.4523809523809524,42
+VehicleControlAPI.displayCarStatus,0.5,8
+TravelAPI.compute_exchange_rate,0.5,12
+GorillaFileSystem.echo,0.55,20
+TwitterAPI.retweet,0.5555555555555556,9
+TradingBot.fund_account,0.6,5
+MessageAPI.delete_message,0.6,5
+TradingBot.get_watchlist,0.6,20
+GorillaFileSystem.mv,0.6153846153846154,13

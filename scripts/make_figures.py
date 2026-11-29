@@ -6,6 +6,7 @@ slot 3 is under 3:1 contrast, so every series is also direct-labelled.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -18,14 +19,20 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import FixedLocator, PercentFormatter  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-FIG, DATA, RES = ROOT / "figures", ROOT / "figures" / "data", ROOT / "results"
+RES = ROOT / "results"
+BM = sys.argv[1] if len(sys.argv) > 1 else "calibrated"
+FIG = ROOT / "figures" if BM == "calibrated" else ROOT / "figures" / f"appendix_{BM}_bm25"
+DATA = FIG / "data"
 DATA.mkdir(parents=True, exist_ok=True)
+ARM_B = RES / "arm_b" / "base_claude-sonnet-5-5.jsonl"
 
 SURFACE, INK, INK2, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#8a8984", "#e4e3de"
 S1, S2, S3 = "#2a78d6", "#eb6834", "#1baf7a"
 SEQ = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
 SIZES = ["native", "50", "100", "250", "500", "1000", "2000"]
-SOURCE = "BM25 (k1=1.2, b=0.75) over name, description, argument names and descriptions; query = raw user turn. BFCL multi-turn base, 200 tasks."
+_BMDESC = {"calibrated": "BM25 calibrated to the live tool (stop-words, Snowball stemming, k1=1.2, b=1.0)",
+           "default": "BM25 documented-default (no stemming/stop-words, k1=1.2, b=0.75)"}[BM]
+SOURCE = f"{_BMDESC} over name, description, argument names and descriptions; query = raw user turn. BFCL multi-turn base, 200 tasks."
 
 plt.rcParams.update({
     "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
@@ -78,9 +85,9 @@ def boot_ci(df: pd.DataFrame, col: str, n: int = 1000, seed: int = 0) -> tuple[f
 
 
 def load():
-    d = pd.read_csv(RES / "arm_a_main.csv.gz", low_memory=False)
+    d = pd.read_csv(RES / f"arm_a_main_{BM}.csv.gz", low_memory=False)
     d["size"] = d["size"].astype(str)
-    sp = pd.read_csv(RES / "arm_a_strip_prefix.csv.gz", low_memory=False)
+    sp = pd.read_csv(RES / f"arm_a_strip_prefix_{BM}.csv.gz", low_memory=False)
     sp["size"] = sp["size"].astype(str)
     return d, sp
 
@@ -116,7 +123,7 @@ def fig_headline(d):
     pct(ax)
     ax.set_xlim(xs[0] * 0.85, xs[-1] * 1.15)
     ax.set_ylabel("Recall@5 of required tool")
-    ax.set_title("BM25 tool search finds the requested tool 78% of the time — 55% at 2,000 tools")
+    ax.set_title(f"Raw-query BM25 finds the requested tool {tables[0].recall.iloc[0]:.0%} of the time — {tables[0].recall.iloc[-1]:.0%} at 2,000 tools")
     ax.legend(loc="lower left", bbox_to_anchor=(0, 0.08))
     fig.subplots_adjust(right=0.78)
     save(fig, "fig1_recall5_vs_catalogue", pd.concat(tables))
@@ -192,7 +199,7 @@ def fig_regime_and_prefix(d, sp):
         ax.legend(loc="lower left")
         pct(ax)
     axes[0].set_ylabel("Recall@5, intent tools")
-    fig.suptitle("Catalogue size drives the drop — not the kind of distractor, not the namespace prefix",
+    fig.suptitle("Catalogue size drives the drop; distractor kind and the namespace prefix shift it by a few points",
                  x=0.01, ha="left", fontsize=12, fontweight="semibold", y=1.02)
     save(fig, "fig4_distractors_and_prefix", pd.concat(rows))
 
@@ -217,7 +224,8 @@ def fig_per_class(d):
     ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
     ax.set_xlim(0, 1.08)
     ax.set_xlabel("Recall@5, intent tools")
-    ax.set_title("Every tool suite loses 14–32 points between its native catalogue and 2,000 tools")
+    drop = (t["native"] - t["2000"]) * 100
+    ax.set_title(f"Every tool suite loses {drop.min():.0f}–{drop.max():.0f} points between its native catalogue and 2,000 tools")
     ax.legend(loc="lower right")
     save(fig, "fig5_per_suite", t.reset_index())
 
@@ -314,16 +322,112 @@ def fig_sensitivity():
     save(fig, "fig8_sensitivity", s, note="base split, uniform distractors, seeds 0-2. Boxed cell = default (k1=1.2, b=0.75).")
 
 
+def bool_curve(g: pd.DataFrame, col: str) -> pd.DataFrame:
+    rows = []
+    for s in SIZES:
+        x = g[g["size"] == s]
+        lo, hi = boot_ci(x, col)
+        rows.append(dict(size=s, recall=x[col].mean(), ci_lo=lo, ci_hi=hi, n=len(x)))
+    return pd.DataFrame(rows)
+
+
+def fig_arm_b(d):
+    a = d[(d.kind == "gold") & (d.split == "base") & (d.regime == "uniform") & (~d.plumbing)].assign(hit=lambda x: x["rank"] <= 5)
+    b = pd.read_csv(RES / "arm_b" / f"{ARM_B.stem}_{BM}_scored.csv.gz")
+    b["size"] = b["size"].astype(str)
+    b = b[~b.plumbing]
+    nat_n = d[(d.kind == "turn") & (d.split == "base") & (d["size"] == "native")].n_cat.mean()
+    fig, ax = plt.subplots(figsize=(7.4, 4.5))
+    xs = xsize(ax, nat_n)
+    series = [("Arm A · raw user turn, top 5", a, "hit", S2, "s", "raw turn", -9),
+              ("Arm B · model's first query, top 5", b, "hit_first5", S1, "o", "model, 1 query", 9),
+              ("Arm B · all the model's searches that turn", b, "hit_union", S3, "D", "model, all searches", 0)]
+    tabs = []
+    for lab, g, col, c, mk, short, dy in series:
+        t = bool_curve(g, col)
+        ax.fill_between(xs, t.ci_lo, t.ci_hi, color=c, alpha=0.12, lw=0)
+        ax.plot(xs, t.recall, color=c, marker=mk, label=lab, markeredgecolor=SURFACE, markeredgewidth=1.5)
+        label_end(ax, xs[-1], t.recall.iloc[-1], f"{t.recall.iloc[-1]:.0%}  {short}")
+        ax.annotate(f"{t.recall.iloc[0]:.0%}", (xs[0], t.recall.iloc[0]), xytext=(-14, dy), textcoords="offset points", ha="right", va="center", fontsize=9)
+        tabs.append(t.assign(series=lab))
+    pct(ax)
+    ax.set_xlim(xs[0] * 0.7, xs[-1] * 1.15)
+    ax.set_ylabel("Recall of required intent tool")
+    gap0 = tabs[1].recall.iloc[0] - tabs[0].recall.iloc[0]
+    gap1 = tabs[1].recall.iloc[-1] - tabs[0].recall.iloc[-1]
+    ax.set_title(f"Letting the model write the query is worth +{gap0 * 100:.0f} points natively, +{gap1 * 100:.0f} at 2,000 tools")
+    ax.legend(loc="lower left")
+    fig.subplots_adjust(right=0.78)
+    save(fig, "fig9_arm_a_vs_arm_b", pd.concat(tabs),
+         note=f"{_BMDESC}. Arm B queries written by claude-sonnet-5-5 (effort medium) using the live tool_search_tool_bm25_20251119, 734 turns; replayed offline on identical catalogues.")
+
+
+def fig_calibration():
+    c = pd.read_csv(RES / "calibration.csv")
+    c = c[(c.fields == "all") & (~c.strip_prefix)]
+    pick = [("Documented default\n(no stem/stop-words, b=0.75)", (c.tokenizer == "default") & (c.k1 == 1.2) & (c.b == 0.75)),
+            ("+ stop-words + crude stemmer\n(b=1.0)", (c.tokenizer == "+stopwords+stem") & (c.k1 == 1.2) & (c.b == 1.0)),
+            ("Calibrated: + stop-words\n+ Snowball stemmer (b=1.0)", (c.tokenizer == "+stopwords+snowball") & (c.k1 == 1.2) & (c.b == 1.0))]
+    rows = [dict(config=n.replace("\n", " "), label=n, **c[m].iloc[0][["top1", "overlap"]].to_dict()) for n, m in pick]
+    t = pd.DataFrame(rows)
+    fig, ax = plt.subplots(figsize=(7.4, 3.9))
+    y = np.arange(len(t))[::-1]
+    h = 0.34
+    ax.barh(y + h / 2 + 0.02, t.top1, height=h, color=S1, label="same top-1 tool")
+    ax.barh(y - h / 2 - 0.02, t.overlap, height=h, color=S3, label="overlap of returned set")
+    for yi, r in zip(y, t.itertuples()):
+        ax.text(r.top1 + 0.01, yi + h / 2 + 0.02, f"{r.top1:.0%}", va="center", fontsize=8.5)
+        ax.text(r.overlap + 0.01, yi - h / 2 - 0.02, f"{r.overlap:.0%}", va="center", fontsize=8.5, color=INK2)
+    ax.set_yticks(y, t.label, fontsize=8.5)
+    ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_xlim(0, 1.32)
+    ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.set_xlabel("Agreement with the live tool on identical queries and catalogues")
+    ax.set_title("Calibrating against the live tool: stemming and stop-words close most of the gap")
+    ax.legend(loc="upper right")
+    save(fig, "fig10_live_calibration", t.drop(columns="label"),
+         note="1,001 live searches from Arm B (native catalogues). The live tool's references to itself are dropped before comparing. Full grid: results/calibration.csv.")
+
+
+def fig_query_behaviour():
+    recs = [json.loads(l) for l in ARM_B.read_text().splitlines() if l.strip()]
+    nsearch = pd.Series([len(r["searches"]) for r in recs]).value_counts().sort_index()
+    qlen = [len(s["query"].split()) for r in recs for s in r["searches"] if s.get("query")]
+    rlen = [len(r["query_raw"].split()) for r in recs]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9))
+    ax = axes[0]
+    ax.bar(nsearch.index, nsearch.values / nsearch.sum(), color=S1, width=0.62)
+    for x, v in zip(nsearch.index, nsearch.values / nsearch.sum()):
+        ax.text(x, v + 0.015, f"{v:.0%}", ha="center", fontsize=8.5)
+    ax.set_xticks(nsearch.index)
+    ax.set_xlabel("Searches the model made in one turn")
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_ylabel("Share of turns")
+    ax.set_title("Most turns: one search; multi-step turns: 2–4", fontsize=11)
+    ax = axes[1]
+    bins = np.arange(0, 61, 2)
+    ax.hist(rlen, bins=bins, histtype="step", lw=2, color=S2, label=f"user turn (median {np.median(rlen):.0f} words)")
+    ax.hist(qlen, bins=bins, histtype="step", lw=2, color=S1, label=f"model's query (median {np.median(qlen):.0f} words)")
+    ax.set_xlabel("Words")
+    ax.set_ylabel("Count")
+    ax.set_title("The model compresses requests into keyword queries", fontsize=11)
+    ax.legend(loc="upper right")
+    fig.suptitle("How the model uses tool search", x=0.01, ha="left", fontsize=12, fontweight="semibold", y=1.02)
+    save(fig, "fig11_query_behaviour", pd.DataFrame(dict(n_searches=nsearch.index, turns=nsearch.values)),
+         note="claude-sonnet-5-5, effort medium, 734 BFCL base turns, live tool_search_tool_bm25_20251119; first response only.")
+
+
 def summary_table(d, sp, miss):
     g = d[d.kind == "gold"].copy()
     g["r1"], g["r5"], g["r10"] = g["rank"] <= 1, g["rank"] <= 5, g["rank"] <= 10
     t = g.groupby(["split", "regime", "plumbing", "size"])[["r1", "r5", "r10"]].mean().reset_index()
     t["size"] = pd.Categorical(t["size"], SIZES, ordered=True)
     t = t.sort_values(["split", "regime", "plumbing", "size"])
-    t.to_csv(RES / "summary_recall.csv", index=False)
+    t.to_csv(RES / f"summary_recall_{BM}.csv", index=False)
     s = sp[sp.kind == "gold"].assign(r5=lambda x: x["rank"] <= 5).groupby(["regime", "plumbing", "size"])["r5"].mean()
-    s.to_csv(RES / "summary_strip_prefix.csv")
-    (RES / "summary_miss.txt").write_text(f"nonempty_on_miss={miss['nonempty']:.4f}\nauc_top1_score={miss['auc']:.4f}\n")
+    s.to_csv(RES / f"summary_strip_prefix_{BM}.csv")
+    (RES / f"summary_miss_{BM}.txt").write_text(f"nonempty_on_miss={miss['nonempty']:.4f}\nauc_top1_score={miss['auc']:.4f}\n")
 
 
 def main():
@@ -332,7 +436,10 @@ def main():
     fig_headline(d); fig_recall_at_k(d); fig_turn_level(d); fig_regime_and_prefix(d, sp)
     fig_per_class(d); fig_hard_tools(d)
     miss = fig_miss(d)
-    fig_sensitivity()
+    if BM == "default":
+        fig_sensitivity()
+    else:
+        fig_arm_b(d); fig_calibration(); fig_query_behaviour()
     summary_table(d, sp, miss)
     print(miss)
 

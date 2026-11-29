@@ -1,0 +1,4 @@
+config,top1,overlap
+"Documented default (no stem/stop-words, b=0.75)",0.8221778221778222,0.7612387612387601
++ stop-words + crude stemmer (b=1.0),0.8981018981018981,0.8702242202242155
+Calibrated: + stop-words + Snowball stemmer (b=1.0),0.924075924075924,0.9030747030746988

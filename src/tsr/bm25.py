@@ -43,7 +43,36 @@ def _stem(tok: str) -> str:
 class TokenizerConfig:
     split_identifiers: bool = True  # snake_case / camelCase -> words
     stopwords: bool = False
-    stem: bool = False
+    stem: bool = False              # tiny in-repo suffix stripper
+    stemmer: str = "none"           # "snowball": Snowball English (overrides `stem`)
+
+
+_SNOWBALL = None
+
+
+def _snowball():
+    global _SNOWBALL
+    if _SNOWBALL is None:
+        import snowballstemmer
+        _SNOWBALL = snowballstemmer.stemmer("english")
+    return _SNOWBALL
+
+
+@dataclass(frozen=True)
+class BM25Config:
+    name: str
+    tok: TokenizerConfig
+    k1: float
+    b: float
+
+
+# Lucene defaults, no linguistic processing: the vendor documents none of these.
+DEFAULT = BM25Config("default", TokenizerConfig(), 1.2, 0.75)
+# Best agreement with the live tool_search_tool_bm25_20251119 on 1,001 identical
+# (query, catalogue) pairs from Arm B: top-1 agreement 92.4%, top-n overlap 90.3%
+# (scripts/calibrate_live.py). Headline numbers use this configuration.
+CALIBRATED = BM25Config("calibrated", TokenizerConfig(stopwords=True, stemmer="snowball"), 1.2, 1.0)
+CONFIGS = {c.name: c for c in (DEFAULT, CALIBRATED)}
 
 
 def tokenize(text: str, cfg: TokenizerConfig = TokenizerConfig()) -> list[str]:
@@ -52,7 +81,9 @@ def tokenize(text: str, cfg: TokenizerConfig = TokenizerConfig()) -> list[str]:
     toks = [t.lower() for t in _NONALNUM.split(text) if t]
     if cfg.stopwords:
         toks = [t for t in toks if t not in STOPWORDS]
-    if cfg.stem:
+    if cfg.stemmer == "snowball":
+        toks = _snowball().stemWords(toks)
+    elif cfg.stem:
         toks = [_stem(t) for t in toks]
     return toks
 
