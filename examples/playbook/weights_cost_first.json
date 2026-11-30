@@ -1,0 +1,2 @@
+{"input cost, 1M DAU (USD M/month)": 5, "first call correct (%)": 2, "needed tool available (%)": 2, "p50 latency (s)": 1, "operational simplicity (1-5)": 1,
+ "_minimums": {"first call correct (%)": 43}}

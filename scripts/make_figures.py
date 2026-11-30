@@ -613,6 +613,71 @@ def fig_taxonomy():
          note="Bar length = miss rate for requested (intent) tools. 'Buried' = ranked more than 5 places below the cut-off. Near-synonym pairs: within-suite TF-IDF cosine >= 0.5 (results/collisions.csv).")
 
 
+def fig_router():
+    c = pd.read_csv(RES / "router_comparison.csv")
+    L = pd.read_csv(RES / "router_latency.csv")
+    H = pd.read_csv(RES / "router_hybrid.csv")
+    h9 = H[H.threshold == 0.9].iloc[0]
+    lat = {r.arm: r.p50 for r in L[L.part == "total"].itertuples()}
+    rows = [("One agent,\nall tools loaded", c.iloc[0].tool_available, c.iloc[0].first_call_ok, lat.get(c.iloc[0].arm), c.iloc[0].cost_per_turn),
+            ("Tool search\n(task's namespaces)", c.iloc[1].tool_available, c.iloc[1].first_call_ok, lat.get(c.iloc[1].arm), c.iloc[1].cost_per_turn),
+            ("Router + specialists", c.iloc[3].tool_available, c.iloc[3].first_call_ok, lat.get(c.iloc[3].arm), c.iloc[3].cost_per_turn),
+            ("Hybrid (router ≥ 0.9,\nelse general agent)*", h9.tool_available, h9.first_call_ok, h9.p50, h9.cost_per_turn)]
+    t = pd.DataFrame(rows, columns=["design", "tool_available", "first_call_ok", "p50_s", "cost_per_turn"])
+    fig, axes = plt.subplots(1, 4, figsize=(13, 3.6), sharey=True, gridspec_kw=dict(wspace=0.14))
+    y = np.arange(len(t))[::-1]
+    cols = [S1, S1, S2, S3]
+    panels = [("tool_available", "Needed tool available", True, (0, 1.18), [0, 0.5, 1.0]),
+              ("first_call_ok", "First call correct", True, (0, 0.66), [0, 0.25, 0.5]),
+              ("p50_s", "Median latency (s)", False, (0, 2.9), [0, 1, 2]),
+              ("cost_per_turn", "Cost per turn, BFCL ($)", False, (0, 0.0048), [0, 0.002, 0.004])]
+    for ax, (col, title, is_pct, lim, ticks) in zip(axes, panels):
+        ax.barh(y, t[col], color=cols, height=0.6)
+        for yi, v in zip(y, t[col]):
+            ax.text(v + lim[1] * 0.02, yi, f"{v:.0%}" if is_pct else (f"{v:.2f}" if col == "p50_s" else f"{v:.4f}"), va="center", fontsize=8.5)
+        ax.set_xlim(*lim); ax.set_xticks(ticks)
+        ax.set_title(title, fontsize=10.5)
+        ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+        if is_pct:
+            ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    axes[0].set_yticks(y, t.design, fontsize=8.5)
+    fig.suptitle("A router alone misroutes ~11% of turns; routing only its confident turns keeps accuracy at lower cost",
+                 x=0.01, ha="left", fontsize=12, fontweight="semibold", y=1.04)
+    save(fig, "fig17_router_vs_alternatives", t,
+         note="Live OpenAI, same 708 BFCL turns with an intent tool. Router: Decisions API (gpt-6-luna), 11 agents + 5 guardrail checks; "
+              "specialists/agents: gpt-6.2-sol. Latency on the 100-turn sample. *Hybrid simulated from the measured per-turn results of the other arms.")
+
+
+def fig_router_threshold():
+    H = pd.read_csv(RES / "router_hybrid.csv")
+    th = json.loads((RES / "router_thresholds.json").read_text())
+    T = pd.DataFrame(th)
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9), gridspec_kw=dict(wspace=0.3))
+    ax = axes[0]
+    ax.plot(T.threshold, T.routed, color=S2, marker="s", markeredgecolor=SURFACE, label="share of turns routed")
+    ax.plot(T.threshold, T.accuracy_routed, color=S1, marker="o", markeredgecolor=SURFACE, label="accuracy among routed turns")
+    pct(ax, 0.4, 1.02)
+    ax.set_xlabel("Router confidence threshold")
+    ax.set_title("Router confidence is informative", fontsize=11)
+    ax.legend(loc="lower left")
+    ax.grid(axis="x", visible=True)
+    ax = axes[1]
+    H2 = H[H.threshold <= 1.0]
+    ax.plot(H2.threshold, H2.tool_available, color=S1, marker="o", markeredgecolor=SURFACE, label="needed tool available")
+    ax.plot(H2.threshold, H2.first_call_ok, color=S3, marker="D", markeredgecolor=SURFACE, label="first call correct")
+    ax.plot(H2.threshold, H2.routed_to_specialist, color=S2, marker="s", markeredgecolor=SURFACE, label="turns sent to a specialist")
+    pct(ax, 0.3, 1.05)
+    ax.axvline(0.9, color=INK2, lw=1, ls=(0, (3, 3)))
+    ax.text(0.885, 0.33, "0.9", ha="right", fontsize=8, color=INK2)
+    ax.set_xlabel("Hybrid: send to a specialist when confidence ≥ threshold")
+    ax.set_title("Hybrid policy: below the threshold, the general agent answers", fontsize=11)
+    ax.legend(loc="center left", fontsize=8)
+    ax.grid(axis="x", visible=True)
+    fig.suptitle("Choosing the router threshold", x=0.01, ha="left", fontsize=12, fontweight="semibold", y=1.03)
+    save(fig, "fig18_router_threshold", H, note="Left: Decisions API router on 731 BFCL turns with a known correct agent. Right: simulated from the measured per-turn results "
+              "of the router arm and the all-tools arm (scripts/score_router.py).")
+
+
 def summary_table(d, sp, miss):
     g = d[d.kind == "gold"].copy()
     g["r1"], g["r5"], g["r10"] = g["rank"] <= 1, g["rank"] <= 5, g["rank"] <= 10
@@ -635,7 +700,7 @@ def main():
         fig_sensitivity()
     else:
         fig_arm_b(d); fig_calibration(); fig_query_behaviour(); fig_live_settings(); fig_live_miss()
-        for f in (fig_tokens_vs_recall, fig_latency, fig_taxonomy):
+        for f in (fig_tokens_vs_recall, fig_latency, fig_taxonomy, fig_router, fig_router_threshold):
             try:
                 f()
             except FileNotFoundError as e:

@@ -1,0 +1,3 @@
+{"needed tool available (%)": 3, "first call correct (%)": 3, "p50 latency (s)": 1, "p90 latency (s)": 1,
+ "input cost, 1M DAU (USD M/month)": 2, "team ownership (1-5)": 1, "tool isolation (1-5)": 1, "operational simplicity (1-5)": 1,
+ "_minimums": {"needed tool available (%)": 95}}

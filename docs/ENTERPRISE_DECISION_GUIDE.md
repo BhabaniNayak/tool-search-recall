@@ -35,8 +35,15 @@ and says where they don't.
 4. **A Decisions API router plus specialist agents is the cheapest per token**:
    about **5%** of today's input cost, half of caching alone. It also gives what the
    other options can't: team ownership, tool isolation, and a cheaper model per
-   domain. The price is one extra hop per turn and **errors that multiply**: route ×
-   specialist.
+   domain.
+   - **Measured live:** the router call takes **0.20s** at the median, but routing
+     alone **misroutes about 11% of turns**. First-call correctness falls from 45.5%
+     to 40.3%.
+   - **The hybrid works:** confident turns (≥ 0.9) go to specialists and the rest
+     to a general agent. That keeps 98% of needed tools available and stays within
+     1 point of the single agent's accuracy, at about 32% lower cost at 1M daily
+     users.
+   - See the [decision playbook](DECISION_PLAYBOOK.md).
 5. **One Decisions call can route and run guardrail checks together.** It answers up
    to 400 questions per request, so the extra hop pays for routing *and* the safety
    pre-check.
@@ -118,8 +125,8 @@ flowchart TB
 | | Single agent, cached | + tool search (namespaces) | All tool names visible (Google-style) | Decisions API router + specialists |
 |---|---|---|---|---|
 | **Input cost** (worked example) | 11% | 11.5% | ≈ B at this size | **5%** |
-| **Latency** | lowest (measured median 1.2–1.3s) | ~2× (measured 2.3s) | ~2× (measured 2.2s) | + one router hop. OpenAI says Decisions is "about 10× faster than Responses"; **not measured here** |
-| **Selection accuracy** | confusion between similar tools grows with the prompt | 95% of needed tools found, right namespace 96–98% (live) | 94%, loading only 2.6 tools (live) | route accuracy × specialist accuracy. **Not measured here** (experiment below) |
+| **Latency** | lowest (measured median 1.2–1.3s) | ~2× (measured 2.3s) | ~2× (measured 2.2s) | **measured: 1.59s median** (router 0.20s + specialist 1.38s) |
+| **Selection accuracy** | confusion between similar tools grows with the prompt | 95% of needed tools found, right namespace 96–98% (live) | 94%, loading only 2.6 tools (live) | **measured: right agent 88.7%, needed tool available 87.5%**; 98.3% with the hybrid fallback |
 | **What the selector sees** | everything | full conversation + namespace descriptions | full conversation + every tool name | full conversation history (Decisions supports it), on a smaller model, choosing from your agent descriptions |
 | **Requests spanning domains** ("cancel and rebook") | natural | natural: searches a second namespace in the same turn (measured) | natural | needs hand-offs or an orchestrator |
 | **Caching** | one prefix | one prefix; loaded tools land at the end, uncached once | one prefix | one prefix *per agent* (× per language); low-traffic agents cache worse |
@@ -219,19 +226,23 @@ specialists (payments, account changes) behind a router.
 | How does search behave when a tool doesn't exist? | the miss-turn method (`--only-miss`) | live |
 | How should we wire requests, caching and guardrails? | [Production guide](PRODUCTION_GUIDE.md), `examples/openai_production/` | $0 to read; ~$0.05 to run |
 
-## Not yet measured: the router experiment
+## The router experiment: measured
 
-Everything above about the router option is inferred from documentation and the
-namespace data. The experiment that would measure it uses the same BFCL turns,
-three arms, all live:
-1. One agent with every tool loaded.
-2. One agent with namespaced deferred tools.
-3. A Decisions API router (`choice` over domains, with full history) → a specialist
-   agent with only that domain's tools.
+The router option was measured live on the same 734 BFCL turns as the other arms.
+It cost about $3.40, and the method and full results are in the
+[decision playbook](DECISION_PLAYBOOK.md).
 
-**Metrics:**
-- routing accuracy, and misroutes on cross-domain turns;
-- end-to-end first-call correctness;
-- tokens, and p50/p90 latency including the router hop.
+| Same 708 turns | Needed tool available | First call correct | p50 latency | Cost/turn |
+|---|---|---|---|---|
+| One agent, all tools | 100% | 45.5% | 1.19s | $0.0014 |
+| Tool search (namespaces) | 95.4% | 47.5% | 2.37s | $0.0037 |
+| Router + specialists | 87.5% | 40.3% | 1.59s (router 0.20s) | $0.0011 |
+| **Hybrid, router ≥ 0.9, else general agent** | **98.3%** | **44.5%** | 1.58s | $0.0012 |
 
-**Estimated cost: about $15–25. It has not been run.**
+**Router accuracy:** 88.7% of turns went to the right agent, 52% of needed tools
+were available on cross-domain turns, and the correct agent was in the top 2 only
+90.4% of the time.
+
+The playbook adds six tools for making this decision on your own traffic: a
+scorecard, an eval-set builder, threshold calibration, a rollout plan, capacity
+planning and total cost of ownership.

@@ -1,0 +1,6 @@
+arm,part,n,p50,p90
+"1. One agent, all tools loaded",total,100,1.1860334904922638,1.8582047675852666
+"2a. Tool search, task's namespaces",total,200,2.371233073004987,3.7186253607156687
+3. Router (Decisions) + specialists,router (Decisions),100,0.20413012400968,0.37097327862284163
+3. Router (Decisions) + specialists,specialist,95,1.383573853992857,1.8553042427985933
+3. Router (Decisions) + specialists,total,100,1.5898774469969794,2.194861433579354

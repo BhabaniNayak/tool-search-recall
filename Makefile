@@ -64,3 +64,13 @@ ci-example:      ## run the CI check on the bundled example
 audit-example:   ## prompt audit on the example agent and a 20k-token what-if ($0, offline)
 	$(PY) scripts/prompt_audit.py --prompt examples/prompt_audit/stayfinder_prompt.md --tools examples/prompt_audit/stayfinder_tools.json
 	$(PY) scripts/prompt_audit.py --what-if "core=1500,guardrails=1200,disambiguation=10000,domain=4500,reference=1500,dynamic=300,tools=25x220,domains=5"
+
+router:          ## live: router (Decisions API) + specialists on 734 turns + 200 withheld-tool turns (~$3.40)
+	set -a && . ./.env && set +a && $(PY) scripts/run_router.py --workers 4
+	set -a && . ./.env && set +a && $(PY) scripts/run_router.py --split miss_func --only-miss --workers 4
+
+playbook:        ## offline: compare arms, hybrid, thresholds, scorecard, capacity ($0)
+	$(PY) scripts/score_router.py
+	$(PY) scripts/calibrate_thresholds.py --router results/router/base_router_gpt-6.2-sol.jsonl --json results/router_thresholds.json
+	$(PY) scripts/scorecard.py --metrics examples/playbook/metrics_measured.json --weights examples/playbook/weights_*.json
+	$(PY) scripts/capacity_plan.py

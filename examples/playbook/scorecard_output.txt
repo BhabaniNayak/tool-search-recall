@@ -1,0 +1,35 @@
+Measured inputs
+  criterion                     Single agent, all tool  Single agent + tool se  Router (Decisions API)  Hybrid: router, confid
+  needed tool available (%)                      100.0                    95.4                    87.5                    98.3   (higher is better; %)
+  first call correct (%)                          45.5                    47.5                    40.3                    44.5   (higher is better; %)
+  first call correct, cross-do                    70.6                    58.8                    52.9                       —   (higher is better; %)
+  p50 latency (s)                                 1.19                    2.37                    1.59                    1.58   (lower is better; s)
+  p90 latency (s)                                 1.86                    3.72                    2.19                    2.24   (lower is better; s)
+  input cost, 1M DAU (USD M/mo                    3.13                    3.23                    1.46                    1.87   (lower is better; USD M)
+  team ownership (1-5)                               2                       3                       5                       4   (higher is better; score)
+  tool isolation (1-5)                               1                       1                       5                       3   (higher is better; score)
+  operational simplicity (1-5)                       5                       4                       2                       2   (higher is better; score)
+
+Weights: weights_balanced  needed tool available (%)=3, first call correct (%)=3, p50 latency (s)=1, p90 latency (s)=1, input cost, 1M DAU (USD M/month)=2, team ownership (1-5)=1, tool isolation (1-5)=1, operational simplicity (1-5)=1
+   0.65  Hybrid: router, confident turns to specialists, rest to general agent (simulated)
+   0.64  Single agent, all tools loaded (cached)
+   0.45  Single agent + tool search (namespaces)
+   0.42  Router (Decisions API) + specialists   RULED OUT (fails minimum: needed tool available (%))
+
+Weights: weights_cost_first  input cost, 1M DAU (USD M/month)=5, first call correct (%)=2, needed tool available (%)=2, p50 latency (s)=1, operational simplicity (1-5)=1
+   0.67  Hybrid: router, confident turns to specialists, rest to general agent (simulated)
+   0.52  Single agent, all tools loaded (cached)
+   0.51  Router (Decisions API) + specialists   RULED OUT (fails minimum: first call correct (%))
+   0.36  Single agent + tool search (namespaces)
+
+Weights: weights_latency_first  p50 latency (s)=3, p90 latency (s)=3, first call correct (%)=3, needed tool available (%)=2, input cost, 1M DAU (USD M/month)=1
+   0.85  Single agent, all tools loaded (cached)
+   0.72  Hybrid: router, confident turns to specialists, rest to general agent (simulated)
+   0.45  Router (Decisions API) + specialists   RULED OUT (fails minimum: needed tool available (%))
+   0.36  Single agent + tool search (namespaces)
+
+Weights: weights_regulated  tool isolation (1-5)=4, team ownership (1-5)=2, first call correct (%)=3, needed tool available (%)=3, input cost, 1M DAU (USD M/month)=1
+   0.65  Hybrid: router, confident turns to specialists, rest to general agent (simulated)
+   0.54  Router (Decisions API) + specialists   RULED OUT (fails minimum: needed tool available (%))
+   0.43  Single agent + tool search (namespaces)
+   0.40  Single agent, all tools loaded (cached)

@@ -16,7 +16,7 @@ data in `figures/data/<name>.csv`. Back to the [case study](../README.md).
 [6. When the tool is missing](#6-when-the-needed-tool-does-not-exist) ·
 [7. Failure taxonomy](#7-failure-taxonomy) · [8. Query writing](#8-who-writes-the-query) ·
 [9. Stability](#9-stability-across-repeat-runs) · [10. Calibration](#10-calibration-against-the-live-tool) ·
-[11. Detail](#11-more-detail-raw-query-baseline)
+[11. Router](#11-router--specialist-agents-vs-one-agent-vs-tool-search) · [12. Detail](#12-more-detail-raw-query-baseline)
 
 ---
 
@@ -203,7 +203,22 @@ offline BM25 configuration was scored against them (840 in the grid,
   repeats every offline figure with the documented-default configuration,
   including the k1 × b and tokeniser sweep (fig 8). The conclusions are the same.
 
-## 11. More detail: raw-query baseline
+## 11. Router + specialist agents vs one agent vs tool search
+
+Live OpenAI, the same 734 turns. Full method and the playbook are in
+[DECISION_PLAYBOOK.md](DECISION_PLAYBOOK.md).
+
+| Same 708 turns | Needed tool available | First call correct | p50 / p90 latency | Cost/turn |
+|---|---|---|---|---|
+| One agent, all tools loaded | 100% | 45.5% | 1.19s / 1.86s | $0.0014 |
+| Tool search (task's namespaces) | 95.4% | 47.5% | 2.37s / 3.72s | $0.0037 |
+| Router (Decisions API) + specialists | 87.5% | 40.3% | 1.59s / 2.19s | $0.0011 |
+| Hybrid, router ≥ 0.9, else general agent (simulated) | 98.3% | 44.5% | 1.58s / 2.24s | $0.0012 |
+
+![Router vs alternatives](../figures/fig17_router_vs_alternatives.png)
+![Router threshold](../figures/fig18_router_threshold.png)
+
+## 12. More detail: raw-query baseline
 
 Arm A uses the raw user turn as the query, with no model involved:
 - **Distractor type and namespace prefix.** Random vs same-suite distractors, and

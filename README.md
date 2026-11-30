@@ -94,6 +94,7 @@ search step, and what it costs when it doesn't.
 | H5 | When the needed tool doesn't exist, search returns nothing, as Anthropic's docs describe | An agent relies on that signal to avoid guessing | **Rejected:** at most 1 of 200 such turns per system had every search come back empty |
 | H6 | Misses come from near-synonym tools (`cp` vs `mv`) | Tells you whether to rename tools or reduce the catalogue | **Rejected on this benchmark:** under 1% of misses. At 2,000 tools, 94% are dilution: the right tool ranked just below the cut-off or further down |
 | H7 | Search adds latency | Hidden cost of the savings | **Supported:** median first-response time roughly doubles (1.3s → 2.6s) |
+| H8 | A fast router (OpenAI Decisions API) plus specialist agents can replace one big agent | The multi-agent rebuild many teams are considering | **Not on its own:** it misroutes about 11% of turns (needed tool available 87.5% vs 100%). **Routing only its confident turns (≥ 0.9) and sending the rest to a general agent works:** 98% available, about 1 point off on accuracy, cheaper ([playbook](docs/DECISION_PLAYBOOK.md)) |
 
 ## 5. How we tested it
 
@@ -212,6 +213,7 @@ A GitHub Actions workflow is included. See
 | Check the method, threats to validity and reproducibility contract | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) |
 | Reproduce it, or follow the code from question to figure | [docs/CODE_WALKTHROUGH.md](docs/CODE_WALKTHROUGH.md) |
 | **Decide:** single agent vs tool search vs a Decisions-API router with specialist agents; guardrails; a staged migration path for an existing in-house agent | [docs/ENTERPRISE_DECISION_GUIDE.md](docs/ENTERPRISE_DECISION_GUIDE.md) |
+| **Decision playbook:** the three architectures measured on the same turns, plus a scorecard, eval-set builder, threshold calibration, rollout plan, capacity planning and total cost of ownership | [docs/DECISION_PLAYBOOK.md](docs/DECISION_PLAYBOOK.md) |
 | **Build it:** what each request looks like in a production agent (OpenAI), from new session to multi-turn to returning users, with real traffic and cost per session | [docs/PRODUCTION_GUIDE.md](docs/PRODUCTION_GUIDE.md) |
 
 **Quick reproduce.** The offline steps are free; every live response is committed,
@@ -222,9 +224,9 @@ make venv && make data
 make arm-a score-b calibrate score-live analyze figures
 ```
 
-**Snapshot:** run on 2026-11-29 with `claude-sonnet-5-5` and `gpt-6.2-sol`;
-re-running everything live costs about $28. Data is BFCL at gorilla commit
-`6ea5797`.
+**Snapshot:** run on 2026-11-29 with `claude-sonnet-5-5`, `gpt-6.2-sol` and
+`gpt-6-luna` (Decisions API); re-running everything live costs about $35. Data is
+BFCL at gorilla commit `6ea5797`.
 
 ### Glossary
 

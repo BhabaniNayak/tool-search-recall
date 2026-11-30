@@ -1,0 +1,10 @@
+id,message (redacted),history (redacted),label_source,expected_tools,expected_agent,outcome,confirm_or_fix_tools,confirm_or_fix_agent
+s2:2,When will I get my refund?,Cancel booking B-90017 and email me at [EMAIL],production (weak),get_refund_status,bookings,resolved,,
+s1:3,"Book it, my card is [CARD]",Does the garden flat allow dogs?,human,create_booking,bookings,resolved,,
+s2:1,Cancel booking B-90017 and email me at [EMAIL],,production (weak),cancel_booking,bookings,resolved,,
+s6:1,Can I get my money back?,,human,get_refund_status,bookings,user_corrected,,
+s1:1,"Find a place in Lisbon Dec 12-15 for two, under $150",,production (weak),search_listings,listings,resolved,,
+s1:2,Does the garden flat allow dogs?,"Find a place in Lisbon Dec 12-15 for two, under $150",production (weak),get_listing_details,listings,resolved,,
+s3:1,"Tell the host we arrive late, call me on [PHONE]",,production (weak),send_message_to_host,messaging,resolved,,
+s4:1,What is your cancellation policy for strict listings?,,production (weak),get_policy,support,resolved,,
+s5:1,The apartment is dirty and the door code doesn't work,,production (weak),open_support_case,support,escalated,,

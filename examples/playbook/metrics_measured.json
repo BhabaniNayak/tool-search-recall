@@ -1,0 +1,95 @@
+{
+ "criteria": {
+  "needed tool available (%)": {
+   "better": "higher",
+   "unit": "%",
+   "source": "BFCL live, 734 turns"
+  },
+  "first call correct (%)": {
+   "better": "higher",
+   "unit": "%",
+   "source": "BFCL live, 734 turns"
+  },
+  "first call correct, cross-domain (%)": {
+   "better": "higher",
+   "unit": "%",
+   "source": "BFCL live, cross-domain turns"
+  },
+  "p50 latency (s)": {
+   "better": "lower",
+   "unit": "s",
+   "source": "BFCL live, 100-turn sample"
+  },
+  "p90 latency (s)": {
+   "better": "lower",
+   "unit": "s",
+   "source": "BFCL live, 100-turn sample"
+  },
+  "input cost, 1M DAU (USD M/month)": {
+   "better": "lower",
+   "unit": "USD M",
+   "source": "prompt_audit what-if, 24.5k-token prompt, caching on"
+  },
+  "team ownership (1-5)": {
+   "better": "higher",
+   "unit": "score",
+   "source": "team judgement (illustrative)"
+  },
+  "tool isolation (1-5)": {
+   "better": "higher",
+   "unit": "score",
+   "source": "team judgement (illustrative)"
+  },
+  "operational simplicity (1-5)": {
+   "better": "higher",
+   "unit": "score",
+   "source": "team judgement (illustrative)"
+  }
+ },
+ "options": {
+  "Single agent, all tools loaded (cached)": {
+   "needed tool available (%)": 100.0,
+   "first call correct (%)": 45.5,
+   "first call correct, cross-domain (%)": 70.6,
+   "p50 latency (s)": 1.19,
+   "p90 latency (s)": 1.86,
+   "input cost, 1M DAU (USD M/month)": 3.13,
+   "team ownership (1-5)": 2,
+   "tool isolation (1-5)": 1,
+   "operational simplicity (1-5)": 5
+  },
+  "Single agent + tool search (namespaces)": {
+   "needed tool available (%)": 95.4,
+   "first call correct (%)": 47.5,
+   "first call correct, cross-domain (%)": 58.8,
+   "p50 latency (s)": 2.37,
+   "p90 latency (s)": 3.72,
+   "input cost, 1M DAU (USD M/month)": 3.23,
+   "team ownership (1-5)": 3,
+   "tool isolation (1-5)": 1,
+   "operational simplicity (1-5)": 4
+  },
+  "Router (Decisions API) + specialists": {
+   "needed tool available (%)": 87.5,
+   "first call correct (%)": 40.3,
+   "first call correct, cross-domain (%)": 52.9,
+   "p50 latency (s)": 1.59,
+   "p90 latency (s)": 2.19,
+   "input cost, 1M DAU (USD M/month)": 1.46,
+   "team ownership (1-5)": 5,
+   "tool isolation (1-5)": 5,
+   "operational simplicity (1-5)": 2
+  },
+  "Hybrid: router, confident turns to specialists, rest to general agent (simulated)": {
+   "needed tool available (%)": 98.3,
+   "first call correct (%)": 44.5,
+   "first call correct, cross-domain (%)": null,
+   "p50 latency (s)": 1.58,
+   "p90 latency (s)": 2.24,
+   "input cost, 1M DAU (USD M/month)": 1.87,
+   "team ownership (1-5)": 4,
+   "tool isolation (1-5)": 3,
+   "operational simplicity (1-5)": 2
+  }
+ }
+}

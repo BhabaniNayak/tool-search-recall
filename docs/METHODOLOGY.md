@@ -53,6 +53,7 @@ hand-written, explicit, and versioned in [`src/tsr/data.py`](../src/tsr/data.py)
 | OpenAI | `gpt-6.2-sol` (reasoning effort `medium`) | OpenAI's live hosted `tool_search`: namespaced / all 11 namespaces / bare functions | ~$13 |
 | Miss runs | both | live, on 200 withheld-tool turns | ~$5.50 |
 | Live sample | both | 100 fixed turns: 3 repeats, no-search baselines, 2,000 tools | $5.60 |
+| Router arm | Decisions API router (`gpt-6-luna`) + `gpt-6.2-sol` specialists | 734 turns + 200 withheld-tool turns; all-tools arm completed to 734 turns | ~$7.00 (list) |
 
 **Shared setup:**
 - **Tool text** is identical across arms and vendors.
@@ -143,12 +144,12 @@ live queries are **replayed** through this repo's BM25 at every catalogue size.
 | Item | Value |
 |---|---|
 | Run date | 2026-11-29 (all live runs) |
-| Models (requested = served, per the API response) | `claude-sonnet-5-5`, `gpt-6.2-sol`. `gpt-6.2-sol` has no dated snapshot ID, so OpenAI may update it in place |
+| Models (requested = served, per the API response) | `claude-sonnet-5-5`, `gpt-6.2-sol`, `gpt-6-luna` (Decisions API). The OpenAI IDs have no dated snapshot, so OpenAI may update them in place |
 | Tools | `tool_search_tool_bm25_20251119`; OpenAI hosted `{"type": "tool_search"}` (Responses API) |
 | API / SDK | Anthropic API version `2026-10-21`; `anthropic==2.14.0`, `openai==3.60.0`; all versions in `requirements.txt` |
 | Data | BFCL at gorilla `6ea5797`, checksummed |
 | Raw outputs | every live response is committed (`results/arm_b/`, `results/openai/`) |
-| Cost to reproduce everything live | **$28.17** at list prices ($13.25 Anthropic + $14.92 OpenAI). Offline steps cost $0 |
+| Cost to reproduce everything live | **$35.06** at list prices, before cache discounts ($13.25 Anthropic + $21.81 OpenAI). Offline steps cost $0 |
 | Determinism | Offline steps re-run byte-for-byte. Live steps vary within the measured repeat variance |
 | Re-run policy | Re-run when either vendor changes a tool version, a model, or tool-search behaviour or docs, and at least every 6 months. Each re-run is committed as a new dated snapshot, never overwriting this one |
 

@@ -183,6 +183,11 @@ python scripts/make_figures.py default      # → figures/appendix_default_bm25/
 | Can the offline replay be trusted? | `calibrate_live`, `analyze_live` → `calibration.csv`, `scale_check.csv` | fig10 |
 | Is it stable across runs? | `run_* --rep`, `analyze_live` → `variance.csv` | — |
 | Where do *our* prompt tokens go, and what would each architecture save? | `prompt_audit` (offline) → report | [enterprise guide](ENTERPRISE_DECISION_GUIDE.md) |
+| Router + specialists vs one agent vs tool search? | `run_router`, `run_openai --condition baseline`, `score_router` → `router_*.csv` | fig17, fig18 |
+| Which architecture for *our* priorities? | `scorecard` ← `examples/playbook/metrics_measured.json` + weights | [playbook](DECISION_PLAYBOOK.md) |
+| Labelled eval set from production logs | `build_eval_set` (redacts PII) | — |
+| Router and guardrail thresholds | `calibrate_thresholds` | fig18 |
+| Rate limits needed at our scale | `capacity_plan` | — |
 
 ## Checking a number
 

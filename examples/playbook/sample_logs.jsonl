@@ -1,0 +1,10 @@
+{"session_id": "s1", "turn": 1, "user_message": "Find a place in Lisbon Dec 12-15 for two, under $150", "tool_calls": ["search_listings"], "expected_agent": "listings", "outcome": "resolved"}
+{"session_id": "s1", "turn": 2, "user_message": "Does the garden flat allow dogs?", "history": ["Find a place in Lisbon Dec 12-15 for two, under $150"], "tool_calls": ["get_listing_details"], "expected_agent": "listings", "outcome": "resolved"}
+{"session_id": "s1", "turn": 3, "user_message": "Book it, my card is 4111 1111 1111 1111", "history": ["Does the garden flat allow dogs?"], "tool_calls": ["create_booking"], "expected_tools": ["create_booking"], "expected_agent": "bookings", "outcome": "resolved"}
+{"session_id": "s2", "turn": 1, "user_message": "Cancel booking B-90017 and email me at maya@example.com", "tool_calls": ["cancel_booking"], "expected_agent": "bookings", "outcome": "resolved"}
+{"session_id": "s2", "turn": 2, "user_message": "When will I get my refund?", "history": ["Cancel booking B-90017 and email me at maya@example.com"], "tool_calls": ["get_refund_status"], "expected_agent": "bookings", "outcome": "resolved"}
+{"session_id": "s3", "turn": 1, "user_message": "Tell the host we arrive late, call me on +1 415 555 0134", "tool_calls": ["send_message_to_host"], "expected_agent": "messaging", "outcome": "resolved"}
+{"session_id": "s4", "turn": 1, "user_message": "What is your cancellation policy for strict listings?", "tool_calls": ["get_policy"], "expected_agent": "support", "outcome": "resolved"}
+{"session_id": "s5", "turn": 1, "user_message": "The apartment is dirty and the door code doesn't work", "tool_calls": ["open_support_case"], "expected_agent": "support", "outcome": "escalated"}
+{"session_id": "s6", "turn": 1, "user_message": "Can I get my money back?", "tool_calls": ["get_policy"], "expected_tools": ["get_refund_status"], "expected_agent": "bookings", "outcome": "user_corrected"}
+{"session_id": "s6", "turn": 2, "user_message": "Can I get my money back?", "tool_calls": ["get_policy"], "outcome": "user_corrected"}

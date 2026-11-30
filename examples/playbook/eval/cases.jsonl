@@ -1,0 +1,9 @@
+{"id": "s2:2", "queries": ["Earlier: Cancel booking B-90017 and email me at [EMAIL]\nNow: When will I get my refund?"], "expected": ["get_refund_status"]}
+{"id": "s1:3", "queries": ["Earlier: Does the garden flat allow dogs?\nNow: Book it, my card is [CARD]"], "expected": ["create_booking"]}
+{"id": "s2:1", "queries": ["Cancel booking B-90017 and email me at [EMAIL]"], "expected": ["cancel_booking"]}
+{"id": "s6:1", "queries": ["Can I get my money back?"], "expected": ["get_refund_status"]}
+{"id": "s1:1", "queries": ["Find a place in Lisbon Dec 12-15 for two, under $150"], "expected": ["search_listings"]}
+{"id": "s1:2", "queries": ["Earlier: Find a place in Lisbon Dec 12-15 for two, under $150\nNow: Does the garden flat allow dogs?"], "expected": ["get_listing_details"]}
+{"id": "s3:1", "queries": ["Tell the host we arrive late, call me on [PHONE]"], "expected": ["send_message_to_host"]}
+{"id": "s4:1", "queries": ["What is your cancellation policy for strict listings?"], "expected": ["get_policy"]}
+{"id": "s5:1", "queries": ["The apartment is dirty and the door code doesn't work"], "expected": ["open_support_case"]}
