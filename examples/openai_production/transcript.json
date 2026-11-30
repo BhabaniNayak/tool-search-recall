@@ -1,0 +1,1154 @@
+[
+ {
+  "scenario": "1. new session, turn 1",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "role": "developer",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "You are the StayFinder assistant. StayFinder is a marketplace where guests book homes from hosts.\n\nYour job: help the si… (full system prompt)",
+       "prompt_cache_breakpoint": {
+        "mode": "explicit"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "Hi! Looking for a place in Lisbon for 2 adults, Dec 12-15 2026, under $150 a night."
+    }
+   ],
+   "store": true,
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_09b20558640ea796006b0d06e75cb087d08b79cea9733e4072",
+   "output": [
+    {
+     "arguments": {
+      "paths": [
+       "listings"
+      ]
+     },
+     "type": "tool_search_call"
+    },
+    {
+     "type": "tool_search_output",
+     "loaded": [
+      "listings.search_listings",
+      "listings.get_listing_details",
+      "listings.check_availability",
+      "listings.get_price_quote"
+     ]
+    },
+    {
+     "arguments": "{\"destination\":\"Lisbon\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2,\"max_price_per_night\":150,\"filters\":[]}",
+     "call_id": "call_Ur0GeHnQsMDTc0wgzsUnvR0d",
+     "name": "search_listings",
+     "type": "function_call",
+     "namespace": "listings"
+    }
+   ],
+   "usage": {
+    "input": 1653,
+    "cached": 1215,
+    "cache_write": 32,
+    "output": 76
+   },
+   "latency_s": 3.31
+  }
+ },
+ {
+  "scenario": "1. new session, turn 1",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "type": "function_call_output",
+     "call_id": "call_Ur0GeHnQsMDTc0wgzsUnvR0d",
+     "output": "{\"results\": [{\"listing_id\": \"L-201\", \"name\": \"Alfama Rooftop Loft\", \"area\": \"Alfama\", \"price\": 128, \"rating\": 4.92, \"highlight\": \"River-view terrace\"}, {\"listin…"
+    }
+   ],
+   "store": true,
+   "previous_response_id": "resp_09b20558640ea796006b0d06e75cb087d08b79cea9733e4072",
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_09b20558640ea796006b0d06ea7cec87d096656588cb79bf1c",
+   "output": [
+    {
+     "arguments": "{\"listing_id\":\"L-201\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2}",
+     "call_id": "call_KcvuakcXZsV8eOuXznAE3G4V",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\":\"L-305\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2}",
+     "call_id": "call_fp7xklzbNzKROQdHtAuoP0U6",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\":\"L-418\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2}",
+     "call_id": "call_sJflRLJfpsHvEfy1kjs6JVZi",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    }
+   ],
+   "usage": {
+    "input": 1887,
+    "cached": 1650,
+    "cache_write": 234,
+    "output": 152
+   },
+   "latency_s": 2.9
+  }
+ },
+ {
+  "scenario": "1. new session, turn 1",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "type": "function_call_output",
+     "call_id": "call_KcvuakcXZsV8eOuXznAE3G4V",
+     "output": "{\"nightly\": 128, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 46, \"taxes\": 12, \"total\": 477, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_fp7xklzbNzKROQdHtAuoP0U6",
+     "output": "{\"nightly\": 142, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 51, \"taxes\": 12, \"total\": 524, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_sJflRLJfpsHvEfy1kjs6JVZi",
+     "output": "{\"nightly\": 96, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 35, \"taxes\": 12, \"total\": 370, \"currency\": \"USD\"}"
+    }
+   ],
+   "store": true,
+   "previous_response_id": "resp_09b20558640ea796006b0d06ea7cec87d096656588cb79bf1c",
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_09b20558640ea796006b0d06ed524887d09825651293f56a3a",
+   "output": [
+    {
+     "type": "message",
+     "text": "I found three Lisbon stays under **$150 USD per night** for 2 adults, December 12–15, 2026. Totals include fees and taxes for all 3 nights.\n\n| Home | Neighborhood | Nightly rate | Total | Rating | Highlight |\n|---|---|---:|---:|---:|---|\n| Baixa Tram-Line Studio | Baixa | $96 | **$370** | 4.71 | Steps from tram 28 |\n| Alfama Rooftop Loft | Alfama | $128 | **$477** | 4.92 | River-view terrace |\n| Príncipe Real Garden Flat | Príncipe Real | $142 | **$524** | 4.88 | Private garden |\n\nIf you mean **$150 per night including fees and taxes**, the Baixa studio is the only one of these three within budget."
+    }
+   ],
+   "usage": {
+    "input": 2218,
+    "cached": 1884,
+    "cache_write": 331,
+    "output": 186
+   },
+   "latency_s": 3.65
+  }
+ },
+ {
+  "scenario": "2. same session, turn 2",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "role": "user",
+     "content": "Does the Príncipe Real one allow dogs? We'd bring our small dog."
+    }
+   ],
+   "store": true,
+   "previous_response_id": "resp_09b20558640ea796006b0d06ed524887d09825651293f56a3a",
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_09b20558640ea796006b0d06f0f48087d0a23564b0811ce944",
+   "output": [
+    {
+     "arguments": "{\"listing_id\":\"L-305\"}",
+     "call_id": "call_mkbDVAs8mQW2qveCg1S3XOmX",
+     "name": "get_listing_details",
+     "type": "function_call",
+     "namespace": "listings"
+    }
+   ],
+   "usage": {
+    "input": 2425,
+    "cached": 2215,
+    "cache_write": 207,
+    "output": 22
+   },
+   "latency_s": 1.37
+  }
+ },
+ {
+  "scenario": "2. same session, turn 2",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "type": "function_call_output",
+     "call_id": "call_mkbDVAs8mQW2qveCg1S3XOmX",
+     "output": "{\"listing_id\": \"L-305\", \"name\": \"Pr\\u00edncipe Real Garden Flat\", \"area\": \"Pr\\u00edncipe Real\", \"price\": 142, \"rating\": 4.88, \"pets\": true, \"policy\": \"flexible\"…"
+    }
+   ],
+   "store": true,
+   "previous_response_id": "resp_09b20558640ea796006b0d06f0f48087d0a23564b0811ce944",
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_09b20558640ea796006b0d06f255e087d0bbeccf429556953c",
+   "output": [
+    {
+     "type": "message",
+     "text": "Yes, the **Príncipe Real Garden Flat** welcomes dogs. The listing doesn’t specify a size limit or say whether there’s a pet fee. I can message the host to confirm before you book."
+    }
+   ],
+   "usage": {
+    "input": 2546,
+    "cached": 2422,
+    "cache_write": 121,
+    "output": 45
+   },
+   "latency_s": 1.71
+  }
+ },
+ {
+  "scenario": "2. same session, turn 3",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "role": "user",
+     "content": "Great. What's the total for those dates, and what happens if we cancel?"
+    }
+   ],
+   "store": true,
+   "previous_response_id": "resp_09b20558640ea796006b0d06f255e087d0bbeccf429556953c",
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_09b20558640ea796006b0d06f406d087d08c6822a968966a99",
+   "output": [
+    {
+     "arguments": {
+      "paths": [
+       "support"
+      ]
+     },
+     "type": "tool_search_call"
+    },
+    {
+     "type": "tool_search_output",
+     "loaded": [
+      "support.get_policy",
+      "support.open_support_case"
+     ]
+    },
+    {
+     "arguments": "{\"topic\":\"flexible cancellation policy\"}",
+     "call_id": "call_dWsP705yobaKFHxNHLR3Gsy4",
+     "name": "get_policy",
+     "type": "function_call",
+     "namespace": "support"
+    }
+   ],
+   "usage": {
+    "input": 2859,
+    "cached": 2543,
+    "cache_write": 67,
+    "output": 40
+   },
+   "latency_s": 2.35
+  }
+ },
+ {
+  "scenario": "2. same session, turn 3",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "type": "function_call_output",
+     "call_id": "call_dWsP705yobaKFHxNHLR3Gsy4",
+     "output": "{\"topic\": \"flexible cancellation policy\", \"text\": \"Flexible: full refund up to 24h before check-in. Moderate: full refund up to 5 days before. Strict: 50% up to…"
+    }
+   ],
+   "store": true,
+   "previous_response_id": "resp_09b20558640ea796006b0d06f406d087d08c6822a968966a99",
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_09b20558640ea796006b0d06f662e887d0b4c856b7157eeaf3",
+   "output": [
+    {
+     "type": "message",
+     "text": "The **Príncipe Real Garden Flat** is **$142 USD per night**, or **$524 USD total** for 2 adults, December 12–15, 2026, including fees and taxes. The quote doesn’t confirm whether there’s an extra fee for your dog.\n\nThe flat has a **flexible cancellation policy**: you’ll get a full refund if you cancel at least 24 hours before check-in. The policy doesn’t specify what refund, if any, you’d get after that cutoff."
+    }
+   ],
+   "usage": {
+    "input": 2941,
+    "cached": 2856,
+    "cache_write": 82,
+    "output": 109
+   },
+   "latency_s": 2.76
+  }
+ },
+ {
+  "scenario": "3. returning user, new session",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "role": "developer",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "You are the StayFinder assistant. StayFinder is a marketplace where guests book homes from hosts.\n\nYour job: help the si… (full system prompt)",
+       "prompt_cache_breakpoint": {
+        "mode": "explicit"
+       }
+      }
+     ]
+    },
+    {
+     "role": "developer",
+     "content": "Guest context: returning guest Maya; prefers pet-friendly homes; home currency USD; last stay Porto, Oct 2026."
+    },
+    {
+     "role": "user",
+     "content": "Any pet-friendly homes in Lisbon Dec 12-15 2026 for two?"
+    }
+   ],
+   "store": true,
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_0374647b6e76176e006b0d06f929fc87d09e57f76185cf3427",
+   "output": [
+    {
+     "arguments": {
+      "paths": [
+       "listings"
+      ]
+     },
+     "type": "tool_search_call"
+    },
+    {
+     "type": "tool_search_output",
+     "loaded": [
+      "listings.search_listings",
+      "listings.get_listing_details",
+      "listings.check_availability",
+      "listings.get_price_quote"
+     ]
+    },
+    {
+     "arguments": "{\"destination\":\"Lisbon\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2,\"max_price_per_night\":null,\"filters\":[\"pet-friendly\"]}",
+     "call_id": "call_6cEDkQqEOYVMbYkzr9MQ9zYy",
+     "name": "search_listings",
+     "type": "function_call",
+     "namespace": "listings"
+    }
+   ],
+   "usage": {
+    "input": 1671,
+    "cached": 1244,
+    "cache_write": 21,
+    "output": 79
+   },
+   "latency_s": 2.63
+  }
+ },
+ {
+  "scenario": "3. returning user, new session",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "type": "function_call_output",
+     "call_id": "call_6cEDkQqEOYVMbYkzr9MQ9zYy",
+     "output": "{\"results\": [{\"listing_id\": \"L-201\", \"name\": \"Alfama Rooftop Loft\", \"area\": \"Alfama\", \"price\": 128, \"rating\": 4.92, \"highlight\": \"River-view terrace\"}, {\"listin…"
+    }
+   ],
+   "store": true,
+   "previous_response_id": "resp_0374647b6e76176e006b0d06f929fc87d09e57f76185cf3427",
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_0374647b6e76176e006b0d06fbc91487d098246d69278548a3",
+   "output": [
+    {
+     "arguments": "{\"listing_id\":\"L-201\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2}",
+     "call_id": "call_EzzyJs6fkRq2CtCneFqmY0zm",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\":\"L-305\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2}",
+     "call_id": "call_k94aiQM5ccTlho7Gy4k9L0Ye",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\":\"L-418\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2}",
+     "call_id": "call_b5gN675Cd6M1wZT6OkDWfBAK",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    }
+   ],
+   "usage": {
+    "input": 1908,
+    "cached": 1668,
+    "cache_write": 237,
+    "output": 152
+   },
+   "latency_s": 3.14
+  }
+ },
+ {
+  "scenario": "3. returning user, new session",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "type": "function_call_output",
+     "call_id": "call_EzzyJs6fkRq2CtCneFqmY0zm",
+     "output": "{\"nightly\": 128, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 46, \"taxes\": 12, \"total\": 477, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_k94aiQM5ccTlho7Gy4k9L0Ye",
+     "output": "{\"nightly\": 142, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 51, \"taxes\": 12, \"total\": 524, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_b5gN675Cd6M1wZT6OkDWfBAK",
+     "output": "{\"nightly\": 96, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 35, \"taxes\": 12, \"total\": 370, \"currency\": \"USD\"}"
+    }
+   ],
+   "store": true,
+   "previous_response_id": "resp_0374647b6e76176e006b0d06fbc91487d098246d69278548a3",
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_0374647b6e76176e006b0d06feea3087d0b9bc0482125b0dbc",
+   "output": [
+    {
+     "type": "message",
+     "text": "I found three pet-friendly homes in Lisbon for 2 guests, December 12–15, 2026. Totals are in USD for all 3 nights, including fees and taxes.\n\n| Home | Neighborhood | Per night | Total | Rating | Highlight |\n|---|---|---:|---:|---:|---|\n| Baixa Tram-Line Studio | Baixa | $96 | $370 | 4.71 | Steps from tram 28 |\n| Alfama Rooftop Loft | Alfama | $128 | $477 | 4.92 | River-view terrace |\n| Príncipe Real Garden Flat | Príncipe Real | $142 | $524 | 4.88 | Private garden; dogs welcome |\n\nWhat kind of pet are you bringing? I can check the specific pet rules for any of these homes."
+    }
+   ],
+   "usage": {
+    "input": 2239,
+    "cached": 1905,
+    "cache_write": 331,
+    "output": 175
+   },
+   "latency_s": 3.41
+  }
+ },
+ {
+  "scenario": "4. stateless session, turn 1",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "role": "developer",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "You are the StayFinder assistant. StayFinder is a marketplace where guests book homes from hosts.\n\nYour job: help the si… (full system prompt)",
+       "prompt_cache_breakpoint": {
+        "mode": "explicit"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "Lisbon, Dec 12-15 2026, 2 adults, under $150 a night please."
+    }
+   ],
+   "store": false,
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_013ede8c42d7b2ba016b0d070258f887d09c816e2d19052376",
+   "output": [
+    {
+     "arguments": {
+      "paths": [
+       "listings"
+      ]
+     },
+     "type": "tool_search_call"
+    },
+    {
+     "type": "tool_search_output",
+     "loaded": [
+      "listings.search_listings",
+      "listings.get_listing_details",
+      "listings.check_availability",
+      "listings.get_price_quote"
+     ]
+    },
+    {
+     "arguments": "{\"destination\":\"Lisbon\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2,\"max_price_per_night\":150,\"filters\":[]}",
+     "call_id": "call_4322cdae3e5347549f0a11ee0394fd06",
+     "name": "search_listings",
+     "type": "function_call",
+     "namespace": "listings"
+    }
+   ],
+   "usage": {
+    "input": 1648,
+    "cached": 1215,
+    "cache_write": 27,
+    "output": 76
+   },
+   "latency_s": 3.14
+  }
+ },
+ {
+  "scenario": "4. stateless session, turn 1",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "role": "developer",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "You are the StayFinder assistant. StayFinder is a marketplace where guests book homes from hosts.\n\nYour job: help the si… (full system prompt)",
+       "prompt_cache_breakpoint": {
+        "mode": "explicit"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "Lisbon, Dec 12-15 2026, 2 adults, under $150 a night please."
+    },
+    {
+     "arguments": {
+      "paths": [
+       "listings"
+      ]
+     },
+     "type": "tool_search_call"
+    },
+    {
+     "type": "tool_search_output"
+    },
+    {
+     "arguments": "{\"destination\":\"Lisbon\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2,\"max_price_per_night\":150,\"filters\":[]}",
+     "call_id": "call_4322cdae3e5347549f0a11ee0394fd06",
+     "name": "search_listings",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_4322cdae3e5347549f0a11ee0394fd06",
+     "output": "{\"results\": [{\"listing_id\": \"L-201\", \"name\": \"Alfama Rooftop Loft\", \"area\": \"Alfama\", \"price\": 128, \"rating\": 4.92, \"highlight\": \"River-view terrace\"}, {\"listin…"
+    }
+   ],
+   "store": false,
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_013ede8c42d7b2ba016b0d0705822487d08d2aaa2f517f4a4a",
+   "output": [
+    {
+     "arguments": "{\"listing_id\": \"L-201\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_97f2178c6ef84d39ba69df4ad141e04c",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-305\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_fd03fb75237949f39bbb8a0da7bdf855",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-418\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_968fc384b06145f6928287a939a60cde",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    }
+   ],
+   "usage": {
+    "input": 1882,
+    "cached": 1645,
+    "cache_write": 234,
+    "output": 152
+   },
+   "latency_s": 2.63
+  }
+ },
+ {
+  "scenario": "4. stateless session, turn 1",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "role": "developer",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "You are the StayFinder assistant. StayFinder is a marketplace where guests book homes from hosts.\n\nYour job: help the si… (full system prompt)",
+       "prompt_cache_breakpoint": {
+        "mode": "explicit"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "Lisbon, Dec 12-15 2026, 2 adults, under $150 a night please."
+    },
+    {
+     "arguments": {
+      "paths": [
+       "listings"
+      ]
+     },
+     "type": "tool_search_call"
+    },
+    {
+     "type": "tool_search_output"
+    },
+    {
+     "arguments": "{\"destination\":\"Lisbon\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2,\"max_price_per_night\":150,\"filters\":[]}",
+     "call_id": "call_4322cdae3e5347549f0a11ee0394fd06",
+     "name": "search_listings",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_4322cdae3e5347549f0a11ee0394fd06",
+     "output": "{\"results\": [{\"listing_id\": \"L-201\", \"name\": \"Alfama Rooftop Loft\", \"area\": \"Alfama\", \"price\": 128, \"rating\": 4.92, \"highlight\": \"River-view terrace\"}, {\"listin…"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-201\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_97f2178c6ef84d39ba69df4ad141e04c",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-305\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_fd03fb75237949f39bbb8a0da7bdf855",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-418\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_968fc384b06145f6928287a939a60cde",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_97f2178c6ef84d39ba69df4ad141e04c",
+     "output": "{\"nightly\": 128, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 46, \"taxes\": 12, \"total\": 477, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_fd03fb75237949f39bbb8a0da7bdf855",
+     "output": "{\"nightly\": 142, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 51, \"taxes\": 12, \"total\": 524, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_968fc384b06145f6928287a939a60cde",
+     "output": "{\"nightly\": 96, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 35, \"taxes\": 12, \"total\": 370, \"currency\": \"USD\"}"
+    }
+   ],
+   "store": false,
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_013ede8c42d7b2ba016b0d070862a887d0a6718eb2913776f0",
+   "output": [
+    {
+     "type": "message",
+     "text": "I found three Lisbon stays under **$150 USD per night** before fees and taxes for **2 adults, December 12–15, 2026**. Totals cover all three nights and include fees and taxes.\n\n| Home | Neighborhood | Nightly rate | Total | Rating | Highlight |\n|---|---|---:|---:|---:|---|\n| Baixa Tram-Line Studio | Baixa | $96 | $370 | 4.71 | Steps from the 28 tram |\n| Alfama Rooftop Loft | Alfama | $128 | $477 | 4.92 | River-view terrace |\n| Príncipe Real Garden Flat | Príncipe Real | $142 | $524 | 4.88 | Private garden |\n\nIf your $150 limit includes fees and taxes, **Baixa Tram-Line Studio** is the only one of these three that fits."
+    }
+   ],
+   "usage": {
+    "input": 2213,
+    "cached": 1879,
+    "cache_write": 331,
+    "output": 186
+   },
+   "latency_s": 3.7
+  }
+ },
+ {
+  "scenario": "4. stateless session, turn 2",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "role": "developer",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "You are the StayFinder assistant. StayFinder is a marketplace where guests book homes from hosts.\n\nYour job: help the si… (full system prompt)",
+       "prompt_cache_breakpoint": {
+        "mode": "explicit"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "Lisbon, Dec 12-15 2026, 2 adults, under $150 a night please."
+    },
+    {
+     "arguments": {
+      "paths": [
+       "listings"
+      ]
+     },
+     "type": "tool_search_call"
+    },
+    {
+     "type": "tool_search_output"
+    },
+    {
+     "arguments": "{\"destination\":\"Lisbon\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2,\"max_price_per_night\":150,\"filters\":[]}",
+     "call_id": "call_4322cdae3e5347549f0a11ee0394fd06",
+     "name": "search_listings",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_4322cdae3e5347549f0a11ee0394fd06",
+     "output": "{\"results\": [{\"listing_id\": \"L-201\", \"name\": \"Alfama Rooftop Loft\", \"area\": \"Alfama\", \"price\": 128, \"rating\": 4.92, \"highlight\": \"River-view terrace\"}, {\"listin…"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-201\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_97f2178c6ef84d39ba69df4ad141e04c",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-305\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_fd03fb75237949f39bbb8a0da7bdf855",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-418\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_968fc384b06145f6928287a939a60cde",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_97f2178c6ef84d39ba69df4ad141e04c",
+     "output": "{\"nightly\": 128, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 46, \"taxes\": 12, \"total\": 477, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_fd03fb75237949f39bbb8a0da7bdf855",
+     "output": "{\"nightly\": 142, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 51, \"taxes\": 12, \"total\": 524, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_968fc384b06145f6928287a939a60cde",
+     "output": "{\"nightly\": 96, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 35, \"taxes\": 12, \"total\": 370, \"currency\": \"USD\"}"
+    },
+    {
+     "id": "msg_013ede8c42d7b2ba016b0d0709347887d0bf61d7ec61b4a719",
+     "content": [
+      {
+       "annotations": [],
+       "text": "I found three Lisbon stays under **$150 USD per night** before fees and taxes for **2 adults, December 12–15, 2026**. Totals cover all three nights and include fees and taxes.\n\n| Home | Neighborhood | Nightly rate | Total | Rating | Highlight |\n|---|---|---:|---:|---:|---|\n| Baixa Tram-Line Studio | Baixa | $96 | $370 | 4.71 | Steps from the 28 tram |\n| Alfama Rooftop Loft | Alfama | $128 | $477 | 4.92 | River-view terrace |\n| Príncipe Real Garden Flat | Príncipe Real | $142 | $524 | 4.88 | Private garden |\n\nIf your $150 limit includes fees and taxes, **Baixa Tram-Line Studio** is the only one of these three that fits.",
+       "type": "output_text",
+       "logprobs": []
+      }
+     ],
+     "role": "assistant",
+     "status": "completed",
+     "type": "message",
+     "phase": "final_answer"
+    },
+    {
+     "role": "user",
+     "content": "Does the Príncipe Real one allow dogs?"
+    }
+   ],
+   "store": false,
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_013ede8c42d7b2ba016b0d070bd20487d0b2460f4a4188806c",
+   "output": [
+    {
+     "arguments": "{\"listing_id\":\"L-305\"}",
+     "call_id": "call_a66d3ec99fa64c0b88c4b0b5612ef88e",
+     "name": "get_listing_details",
+     "type": "function_call",
+     "namespace": "listings"
+    }
+   ],
+   "usage": {
+    "input": 2414,
+    "cached": 2210,
+    "cache_write": 201,
+    "output": 22
+   },
+   "latency_s": 1.35
+  }
+ },
+ {
+  "scenario": "4. stateless session, turn 2",
+  "request": {
+   "model": "gpt-6.2-sol",
+   "reasoning": {
+    "effort": "low"
+   },
+   "prompt_cache_key": "stayfinder-assistant-v1",
+   "input": [
+    {
+     "role": "developer",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "You are the StayFinder assistant. StayFinder is a marketplace where guests book homes from hosts.\n\nYour job: help the si… (full system prompt)",
+       "prompt_cache_breakpoint": {
+        "mode": "explicit"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "Lisbon, Dec 12-15 2026, 2 adults, under $150 a night please."
+    },
+    {
+     "arguments": {
+      "paths": [
+       "listings"
+      ]
+     },
+     "type": "tool_search_call"
+    },
+    {
+     "type": "tool_search_output"
+    },
+    {
+     "arguments": "{\"destination\":\"Lisbon\",\"check_in\":\"2026-12-12\",\"check_out\":\"2026-12-15\",\"guests\":2,\"max_price_per_night\":150,\"filters\":[]}",
+     "call_id": "call_4322cdae3e5347549f0a11ee0394fd06",
+     "name": "search_listings",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_4322cdae3e5347549f0a11ee0394fd06",
+     "output": "{\"results\": [{\"listing_id\": \"L-201\", \"name\": \"Alfama Rooftop Loft\", \"area\": \"Alfama\", \"price\": 128, \"rating\": 4.92, \"highlight\": \"River-view terrace\"}, {\"listin…"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-201\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_97f2178c6ef84d39ba69df4ad141e04c",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-305\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_fd03fb75237949f39bbb8a0da7bdf855",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "arguments": "{\"listing_id\": \"L-418\", \"check_in\": \"2026-12-12\", \"check_out\": \"2026-12-15\", \"guests\": 2}",
+     "call_id": "call_968fc384b06145f6928287a939a60cde",
+     "name": "get_price_quote",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_97f2178c6ef84d39ba69df4ad141e04c",
+     "output": "{\"nightly\": 128, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 46, \"taxes\": 12, \"total\": 477, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_fd03fb75237949f39bbb8a0da7bdf855",
+     "output": "{\"nightly\": 142, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 51, \"taxes\": 12, \"total\": 524, \"currency\": \"USD\"}"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_968fc384b06145f6928287a939a60cde",
+     "output": "{\"nightly\": 96, \"nights\": 3, \"cleaning_fee\": 35, \"service_fee\": 35, \"taxes\": 12, \"total\": 370, \"currency\": \"USD\"}"
+    },
+    {
+     "id": "msg_013ede8c42d7b2ba016b0d0709347887d0bf61d7ec61b4a719",
+     "content": [
+      {
+       "annotations": [],
+       "text": "I found three Lisbon stays under **$150 USD per night** before fees and taxes for **2 adults, December 12–15, 2026**. Totals cover all three nights and include fees and taxes.\n\n| Home | Neighborhood | Nightly rate | Total | Rating | Highlight |\n|---|---|---:|---:|---:|---|\n| Baixa Tram-Line Studio | Baixa | $96 | $370 | 4.71 | Steps from the 28 tram |\n| Alfama Rooftop Loft | Alfama | $128 | $477 | 4.92 | River-view terrace |\n| Príncipe Real Garden Flat | Príncipe Real | $142 | $524 | 4.88 | Private garden |\n\nIf your $150 limit includes fees and taxes, **Baixa Tram-Line Studio** is the only one of these three that fits.",
+       "type": "output_text",
+       "logprobs": []
+      }
+     ],
+     "role": "assistant",
+     "status": "completed",
+     "type": "message",
+     "phase": "final_answer"
+    },
+    {
+     "role": "user",
+     "content": "Does the Príncipe Real one allow dogs?"
+    },
+    {
+     "arguments": "{\"listing_id\":\"L-305\"}",
+     "call_id": "call_a66d3ec99fa64c0b88c4b0b5612ef88e",
+     "name": "get_listing_details",
+     "type": "function_call",
+     "namespace": "listings"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_a66d3ec99fa64c0b88c4b0b5612ef88e",
+     "output": "{\"listing_id\": \"L-305\", \"name\": \"Pr\\u00edncipe Real Garden Flat\", \"area\": \"Pr\\u00edncipe Real\", \"price\": 142, \"rating\": 4.88, \"pets\": true, \"policy\": \"flexible\"…"
+    }
+   ],
+   "store": false,
+   "tools": [
+    "namespace listings (4 deferred functions)",
+    "namespace bookings (5 deferred functions)",
+    "namespace messaging (2 deferred functions)",
+    "namespace account (2 deferred functions)",
+    "namespace support (2 deferred functions)",
+    {
+     "type": "tool_search"
+    }
+   ]
+  },
+  "response": {
+   "id": "resp_013ede8c42d7b2ba016b0d070d347887d0a61a098429b365f1",
+   "output": [
+    {
+     "type": "message",
+     "text": "Yes, Príncipe Real Garden Flat allows dogs. The listing doesn’t specify a pet fee or any size limits. I can message the host to confirm if you’d like."
+    }
+   ],
+   "usage": {
+    "input": 2535,
+    "cached": 2411,
+    "cache_write": 121,
+    "output": 39
+   },
+   "latency_s": 1.82
+  }
+ }
+]

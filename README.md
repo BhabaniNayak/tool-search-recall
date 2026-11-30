@@ -177,7 +177,11 @@ stability.
    recall. Showing names up front got the same recall from fewer loaded tools.
 5. **Descriptions are the retrieval surface.** Most misses were ranking dilution,
    so improving a tool's description raises its rank.
-6. **Measure your own catalogue.** This benchmark has no tools that look alike but
+6. **Wire it in correctly.** Send the tools on every request, keep the system prompt
+   and tool list identical for all users, and put per-user context after a cache
+   breakpoint. A walkthrough with real OpenAI traffic is in
+   [docs/PRODUCTION_GUIDE.md](docs/PRODUCTION_GUIDE.md).
+7. **Measure your own catalogue.** This benchmark has no tools that look alike but
    mean different things, so real catalogues will likely do *worse*. Section 8 is a
    free way to check.
 
@@ -207,6 +211,7 @@ A GitHub Actions workflow is included. See
 | See every result and figure | [docs/RESULTS.md](docs/RESULTS.md) |
 | Check the method, threats to validity and reproducibility contract | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) |
 | Reproduce it, or follow the code from question to figure | [docs/CODE_WALKTHROUGH.md](docs/CODE_WALKTHROUGH.md) |
+| **Build it:** what each request looks like in a production agent (OpenAI), from new session to multi-turn to returning users, with real traffic and cost per session | [docs/PRODUCTION_GUIDE.md](docs/PRODUCTION_GUIDE.md) |
 
 **Quick reproduce.** The offline steps are free; every live response is committed,
 so re-running the API calls is optional:
