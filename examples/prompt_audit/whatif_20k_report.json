@@ -1,0 +1,249 @@
+{
+ "sections": [
+  {
+   "name": "core",
+   "category": "core",
+   "agent": "shared",
+   "tokens": 1500
+  },
+  {
+   "name": "guardrails",
+   "category": "guardrails",
+   "agent": "shared",
+   "tokens": 1200
+  },
+  {
+   "name": "disambiguation (cross-domain)",
+   "category": "disambiguation",
+   "agent": "shared",
+   "tokens": 5000
+  },
+  {
+   "name": "disambiguation (domain 1)",
+   "category": "disambiguation",
+   "agent": "domain1",
+   "tokens": 1000
+  },
+  {
+   "name": "disambiguation (domain 2)",
+   "category": "disambiguation",
+   "agent": "domain2",
+   "tokens": 1000
+  },
+  {
+   "name": "disambiguation (domain 3)",
+   "category": "disambiguation",
+   "agent": "domain3",
+   "tokens": 1000
+  },
+  {
+   "name": "disambiguation (domain 4)",
+   "category": "disambiguation",
+   "agent": "domain4",
+   "tokens": 1000
+  },
+  {
+   "name": "disambiguation (domain 5)",
+   "category": "disambiguation",
+   "agent": "domain5",
+   "tokens": 1000
+  },
+  {
+   "name": "domain (domain 1)",
+   "category": "domain",
+   "agent": "domain1",
+   "tokens": 900
+  },
+  {
+   "name": "domain (domain 2)",
+   "category": "domain",
+   "agent": "domain2",
+   "tokens": 900
+  },
+  {
+   "name": "domain (domain 3)",
+   "category": "domain",
+   "agent": "domain3",
+   "tokens": 900
+  },
+  {
+   "name": "domain (domain 4)",
+   "category": "domain",
+   "agent": "domain4",
+   "tokens": 900
+  },
+  {
+   "name": "domain (domain 5)",
+   "category": "domain",
+   "agent": "domain5",
+   "tokens": 900
+  },
+  {
+   "name": "reference",
+   "category": "reference",
+   "agent": "shared",
+   "tokens": 1500
+  },
+  {
+   "name": "dynamic",
+   "category": "dynamic",
+   "agent": "shared",
+   "tokens": 300
+  }
+ ],
+ "tools": [
+  {
+   "name": "tool1",
+   "domain": "domain1",
+   "tokens": 220
+  },
+  {
+   "name": "tool2",
+   "domain": "domain2",
+   "tokens": 220
+  },
+  {
+   "name": "tool3",
+   "domain": "domain3",
+   "tokens": 220
+  },
+  {
+   "name": "tool4",
+   "domain": "domain4",
+   "tokens": 220
+  },
+  {
+   "name": "tool5",
+   "domain": "domain5",
+   "tokens": 220
+  },
+  {
+   "name": "tool6",
+   "domain": "domain1",
+   "tokens": 220
+  },
+  {
+   "name": "tool7",
+   "domain": "domain2",
+   "tokens": 220
+  },
+  {
+   "name": "tool8",
+   "domain": "domain3",
+   "tokens": 220
+  },
+  {
+   "name": "tool9",
+   "domain": "domain4",
+   "tokens": 220
+  },
+  {
+   "name": "tool10",
+   "domain": "domain5",
+   "tokens": 220
+  },
+  {
+   "name": "tool11",
+   "domain": "domain1",
+   "tokens": 220
+  },
+  {
+   "name": "tool12",
+   "domain": "domain2",
+   "tokens": 220
+  },
+  {
+   "name": "tool13",
+   "domain": "domain3",
+   "tokens": 220
+  },
+  {
+   "name": "tool14",
+   "domain": "domain4",
+   "tokens": 220
+  },
+  {
+   "name": "tool15",
+   "domain": "domain5",
+   "tokens": 220
+  },
+  {
+   "name": "tool16",
+   "domain": "domain1",
+   "tokens": 220
+  },
+  {
+   "name": "tool17",
+   "domain": "domain2",
+   "tokens": 220
+  },
+  {
+   "name": "tool18",
+   "domain": "domain3",
+   "tokens": 220
+  },
+  {
+   "name": "tool19",
+   "domain": "domain4",
+   "tokens": 220
+  },
+  {
+   "name": "tool20",
+   "domain": "domain5",
+   "tokens": 220
+  },
+  {
+   "name": "tool21",
+   "domain": "domain1",
+   "tokens": 220
+  },
+  {
+   "name": "tool22",
+   "domain": "domain2",
+   "tokens": 220
+  },
+  {
+   "name": "tool23",
+   "domain": "domain3",
+   "tokens": 220
+  },
+  {
+   "name": "tool24",
+   "domain": "domain4",
+   "tokens": 220
+  },
+  {
+   "name": "tool25",
+   "domain": "domain5",
+   "tokens": 220
+  }
+ ],
+ "options": [
+  {
+   "option": "A  today, no caching",
+   "tokens_per_call": 25400,
+   "cost": 350519.99999999994
+  },
+  {
+   "option": "B  today, caching working",
+   "tokens_per_call": 25400,
+   "cost": 39091.950000000004
+  },
+  {
+   "option": "C  B + deferred tools (tool search)",
+   "tokens_per_call": 21420.0,
+   "cost": 40395.600000000006
+  },
+  {
+   "option": "D  C + disambiguation moved into tool/namespace text",
+   "tokens_per_call": 13820.0,
+   "cost": 42276.600000000006
+  },
+  {
+   "option": "E  router (Decisions API) + specialist agents",
+   "tokens_per_call": 8400.0,
+   "cost": 18258.450000000004,
+   "note": "+ router: ~6,800 tokens/turn at $0.1/M, one extra hop per turn"
+  }
+ ]
+}

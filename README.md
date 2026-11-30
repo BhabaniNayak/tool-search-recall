@@ -211,6 +211,7 @@ A GitHub Actions workflow is included. See
 | See every result and figure | [docs/RESULTS.md](docs/RESULTS.md) |
 | Check the method, threats to validity and reproducibility contract | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) |
 | Reproduce it, or follow the code from question to figure | [docs/CODE_WALKTHROUGH.md](docs/CODE_WALKTHROUGH.md) |
+| **Decide:** single agent vs tool search vs a Decisions-API router with specialist agents; guardrails; a staged migration path for an existing in-house agent | [docs/ENTERPRISE_DECISION_GUIDE.md](docs/ENTERPRISE_DECISION_GUIDE.md) |
 | **Build it:** what each request looks like in a production agent (OpenAI), from new session to multi-turn to returning users, with real traffic and cost per session | [docs/PRODUCTION_GUIDE.md](docs/PRODUCTION_GUIDE.md) |
 
 **Quick reproduce.** The offline steps are free; every live response is committed,

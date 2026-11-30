@@ -1,0 +1,163 @@
+{
+ "sections": [
+  {
+   "name": "StayFinder assistant system prompt (audit example)",
+   "category": "core",
+   "agent": "shared",
+   "tokens": 23
+  },
+  {
+   "name": "Role and workflow",
+   "category": "core",
+   "agent": "shared",
+   "tokens": 537
+  },
+  {
+   "name": "Guardrails",
+   "category": "guardrails",
+   "agent": "shared",
+   "tokens": 716
+  },
+  {
+   "name": "Choosing between similar requests",
+   "category": "disambiguation",
+   "agent": "shared",
+   "tokens": 206
+  },
+  {
+   "name": "Listings rules",
+   "category": "domain",
+   "agent": "listings",
+   "tokens": 74
+  },
+  {
+   "name": "Booking rules",
+   "category": "domain",
+   "agent": "bookings",
+   "tokens": 90
+  },
+  {
+   "name": "Messaging rules",
+   "category": "domain",
+   "agent": "messaging",
+   "tokens": 64
+  },
+  {
+   "name": "Reference",
+   "category": "reference",
+   "agent": "shared",
+   "tokens": 188
+  },
+  {
+   "name": "Guest context",
+   "category": "dynamic",
+   "agent": "shared",
+   "tokens": 38
+  }
+ ],
+ "tools": [
+  {
+   "name": "search_listings",
+   "domain": "listings",
+   "tokens": 153
+  },
+  {
+   "name": "get_listing_details",
+   "domain": "listings",
+   "tokens": 85
+  },
+  {
+   "name": "check_availability",
+   "domain": "listings",
+   "tokens": 100
+  },
+  {
+   "name": "get_price_quote",
+   "domain": "listings",
+   "tokens": 108
+  },
+  {
+   "name": "create_booking",
+   "domain": "bookings",
+   "tokens": 117
+  },
+  {
+   "name": "list_bookings",
+   "domain": "bookings",
+   "tokens": 58
+  },
+  {
+   "name": "get_booking",
+   "domain": "bookings",
+   "tokens": 74
+  },
+  {
+   "name": "cancel_booking",
+   "domain": "bookings",
+   "tokens": 70
+  },
+  {
+   "name": "get_refund_status",
+   "domain": "bookings",
+   "tokens": 73
+  },
+  {
+   "name": "send_message_to_host",
+   "domain": "messaging",
+   "tokens": 88
+  },
+  {
+   "name": "get_host_messages",
+   "domain": "messaging",
+   "tokens": 72
+  },
+  {
+   "name": "get_guest_profile",
+   "domain": "account",
+   "tokens": 64
+  },
+  {
+   "name": "get_wishlist",
+   "domain": "account",
+   "tokens": 53
+  },
+  {
+   "name": "get_policy",
+   "domain": "support",
+   "tokens": 74
+  },
+  {
+   "name": "open_support_case",
+   "domain": "support",
+   "tokens": 78
+  }
+ ],
+ "options": [
+  {
+   "option": "A  today, no caching",
+   "tokens_per_call": 4103,
+   "cost": 56621.399999999994
+  },
+  {
+   "option": "B  today, caching working",
+   "tokens_per_call": 4103,
+   "cost": 7173.7575000000015
+  },
+  {
+   "option": "C  B + deferred tools (tool search)",
+   "tokens_per_call": 3542.8,
+   "cost": 8976.561000000002
+  },
+  {
+   "option": "D  C + disambiguation moved into tool/namespace text",
+   "tokens_per_call": 3419.2,
+   "cost": 9225.924000000003
+  },
+  {
+   "option": "E  router (Decisions API) + specialist agents",
+   "tokens_per_call": 2701.0,
+   "cost": 5810.5665,
+   "note": "+ router: ~1,744 tokens/turn at $0.1/M, one extra hop per turn"
+  }
+ ]
+}

@@ -182,6 +182,7 @@ python scripts/make_figures.py default      # → figures/appendix_default_bm25/
 | Does the model's query help? | `score_arm_b` | fig9, fig11 |
 | Can the offline replay be trusted? | `calibrate_live`, `analyze_live` → `calibration.csv`, `scale_check.csv` | fig10 |
 | Is it stable across runs? | `run_* --rep`, `analyze_live` → `variance.csv` | — |
+| Where do *our* prompt tokens go, and what would each architecture save? | `prompt_audit` (offline) → report | [enterprise guide](ENTERPRISE_DECISION_GUIDE.md) |
 
 ## Checking a number
 

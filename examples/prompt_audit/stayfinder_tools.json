@@ -1,0 +1,358 @@
+[
+ {
+  "type": "namespace",
+  "name": "listings",
+  "description": "Find homes and read listing details: search by place, dates and guests; get photos, amenities, house rules, pet and cancellation policy; check availability and price a stay.",
+  "tools": [
+   {
+    "type": "function",
+    "name": "search_listings",
+    "description": "Search homes by destination, dates and number of guests, with optional max nightly price and filters.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "destination": {
+       "type": "string"
+      },
+      "check_in": {
+       "type": "string"
+      },
+      "check_out": {
+       "type": "string"
+      },
+      "guests": {
+       "type": "integer"
+      },
+      "max_price_per_night": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "filters": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "destination",
+      "check_in",
+      "check_out",
+      "guests",
+      "max_price_per_night",
+      "filters"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "get_listing_details",
+    "description": "Get a listing's description, amenities, house rules, pet policy, accessibility and cancellation policy.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "listing_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "listing_id"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "check_availability",
+    "description": "Check whether a listing is available for given dates and report minimum stay.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "listing_id": {
+       "type": "string"
+      },
+      "check_in": {
+       "type": "string"
+      },
+      "check_out": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "listing_id",
+      "check_in",
+      "check_out"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "get_price_quote",
+    "description": "Price a stay: nightly rate, cleaning fee, service fee, taxes and total.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "listing_id": {
+       "type": "string"
+      },
+      "check_in": {
+       "type": "string"
+      },
+      "check_out": {
+       "type": "string"
+      },
+      "guests": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "listing_id",
+      "check_in",
+      "check_out",
+      "guests"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ]
+ },
+ {
+  "type": "namespace",
+  "name": "bookings",
+  "description": "The guest's reservations: create, view, change or cancel a booking, and look up refunds.",
+  "tools": [
+   {
+    "type": "function",
+    "name": "create_booking",
+    "description": "Book a listing for the signed-in guest with their saved payment method. Only after explicit confirmation.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "listing_id": {
+       "type": "string"
+      },
+      "check_in": {
+       "type": "string"
+      },
+      "check_out": {
+       "type": "string"
+      },
+      "guests": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "listing_id",
+      "check_in",
+      "check_out",
+      "guests"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "list_bookings",
+    "description": "List the guest's upcoming and past bookings.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "get_booking",
+    "description": "Get one booking's details, status and whether dates can be modified.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "booking_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "booking_id"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "cancel_booking",
+    "description": "Cancel a booking. Only after explicit confirmation.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "booking_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "booking_id"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "get_refund_status",
+    "description": "Get the refund amount and status for a cancelled booking.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "booking_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "booking_id"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ]
+ },
+ {
+  "type": "namespace",
+  "name": "messaging",
+  "description": "Message hosts about a listing or booking and read their replies.",
+  "tools": [
+   {
+    "type": "function",
+    "name": "send_message_to_host",
+    "description": "Send a message to the host of a listing or booking.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "listing_or_booking_id": {
+       "type": "string"
+      },
+      "message": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "listing_or_booking_id",
+      "message"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "get_host_messages",
+    "description": "Read the conversation with a host.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "listing_or_booking_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "listing_or_booking_id"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ]
+ },
+ {
+  "type": "namespace",
+  "name": "account",
+  "description": "The signed-in guest's profile, saved homes (wishlist) and preferences.",
+  "tools": [
+   {
+    "type": "function",
+    "name": "get_guest_profile",
+    "description": "Get the guest's name, home currency, language and saved preferences.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "get_wishlist",
+    "description": "Get the guest's saved homes.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    }
+   }
+  ]
+ },
+ {
+  "type": "namespace",
+  "name": "support",
+  "description": "StayFinder policies and help: general rules, safety, and opening a support case about an active stay.",
+  "tools": [
+   {
+    "type": "function",
+    "name": "get_policy",
+    "description": "Get a StayFinder policy page by topic (e.g. cancellations, pets, safety, fees).",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "topic": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "topic"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "type": "function",
+    "name": "open_support_case",
+    "description": "Open a support case about a booking issue.",
+    "defer_loading": true,
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "booking_id": {
+       "type": "string"
+      },
+      "issue": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "booking_id",
+      "issue"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ]
+ },
+ {
+  "type": "tool_search"
+ }
+]

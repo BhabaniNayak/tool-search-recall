@@ -60,3 +60,7 @@ analyze:         ## failure taxonomy + tokens/latency/variance/end-to-end
 
 ci-example:      ## run the CI check on the bundled example
 	$(PY) scripts/ci_check.py --tools examples/ci/tools.json --cases examples/ci/cases.jsonl --k 5 --min-recall 0.75 --grow 500
+
+audit-example:   ## prompt audit on the example agent and a 20k-token what-if ($0, offline)
+	$(PY) scripts/prompt_audit.py --prompt examples/prompt_audit/stayfinder_prompt.md --tools examples/prompt_audit/stayfinder_tools.json
+	$(PY) scripts/prompt_audit.py --what-if "core=1500,guardrails=1200,disambiguation=10000,domain=4500,reference=1500,dynamic=300,tools=25x220,domains=5"
