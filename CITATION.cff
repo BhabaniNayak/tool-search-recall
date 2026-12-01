@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this code, data or results, please cite it as below."
+type: software
+title: "Deferred-Tool Recall: measuring vendor tool search as the tool catalogue grows"
+abstract: >-
+  An open, reproducible measurement of how well vendor tool search
+  (Anthropic BM25 tool search, OpenAI hosted tool_search) returns the tools a
+  turn needs as the catalogue grows from ~28 to 2,000 tools, on BFCL
+  multi-turn. Introduces the DTR@k(N) metric and compares one agent with all
+  tools, tool search, and a router with specialist agents on recall, latency
+  and cost.
+authors:
+  - given-names: Bhabani
+    family-names: Nayak
+repository-code: "https://github.com/BhabaniNayak/tool-search-recall"
+url: "https://github.com/BhabaniNayak/tool-search-recall"
+license: MIT
+version: "2026-11-29"
+date-released: "2026-11-30"
+keywords:
+  - tool search
+  - tool calling
+  - function calling
+  - retrieval
+  - BM25
+  - LLM agents
+  - BFCL
+references:
+  - type: software
+    title: "Gorilla: Berkeley Function-Calling Leaderboard (BFCL)"
+    authors:
+      - name: "The Gorilla team, UC Berkeley"
+    repository-code: "https://github.com/ShishirPatil/gorilla"
+    license: Apache-2.0

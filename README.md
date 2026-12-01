@@ -241,3 +241,12 @@ BFCL at gorilla commit `6ea5797`.
 | BM25 | A classic keyword-ranking formula; what Anthropic's BM25 search variant uses |
 | Replay / calibration | Re-scoring the model's live queries offline at larger catalogue sizes, using a BM25 tuned to match the live tool |
 | BFCL | Berkeley Function-Calling Leaderboard, a public benchmark of tool-calling tasks |
+
+## License and citation
+
+Code and docs are under the [MIT License](LICENSE). BFCL-derived content in
+`results/` and `figures/` stays under BFCL's Apache License 2.0; see the note in
+[LICENSE](LICENSE).
+
+If you use this work, please cite it with [CITATION.cff](CITATION.cff); GitHub's
+"Cite this repository" button generates APA and BibTeX from it.
