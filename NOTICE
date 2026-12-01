@@ -1,0 +1,13 @@
+tool-search-recall
+Copyright (c) 2026 Bhabani Nayak
+
+Third-party data
+----------------
+
+The benchmark data comes from the Berkeley Function-Calling Leaderboard (BFCL)
+in the gorilla repository (https://github.com/ShishirPatil/gorilla, commit
+6ea5797), licensed under the Apache License 2.0. This repository does not
+redistribute the raw BFCL files (scripts/fetch_data.sh downloads them), but
+files under results/ and figures/ contain tool names, tool descriptions and
+user turns derived from BFCL. Those derived parts remain under the Apache
+License 2.0.

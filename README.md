@@ -245,8 +245,7 @@ BFCL at gorilla commit `6ea5797`.
 ## License and citation
 
 Code and docs are under the [MIT License](LICENSE). BFCL-derived content in
-`results/` and `figures/` stays under BFCL's Apache License 2.0; see the note in
-[LICENSE](LICENSE).
+`results/` and `figures/` stays under BFCL's Apache License 2.0; see [NOTICE](NOTICE).
 
 If you use this work, please cite it with [CITATION.cff](CITATION.cff); GitHub's
 "Cite this repository" button generates APA and BibTeX from it.
