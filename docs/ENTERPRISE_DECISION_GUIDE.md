@@ -5,14 +5,12 @@ Back to the [case study](../README.md) · [Results](RESULTS.md) ·
 
 ## The situation this guide is for
 
-> An in-house conversational assistant, built two years ago as a **single agent**
-> (no framework, for flexibility). It now has **20+ tools**, and the system prompt
-> has grown to about **20,000 tokens per request**: persona, rules, guardrails,
-> domain policies, and a lot of text explaining which tool to use when. The team is
-> evaluating:
+> An conversational assistant as a **single agent** with **50+ tools**, and the system prompt
+> has grown significantly: persona, rules, guardrails, domain policies, and a lot of text 
+> explaining which tool to use when. Which one to pick?
 > 1. a **router**, a fast classification call such as OpenAI's **Decisions API**,
->    that picks one of several **specialist agents** per domain;
-> 2. **deferred tools / tool search** (OpenAI namespaces);
+>    that picks one of several **specialist agents** per domain
+> 2. **deferred tools / tool search** (OpenAI namespaces)
 > 3. Google's approach, where the model sees every tool's name and description and
 >    picks.
 
@@ -26,9 +24,8 @@ and says where they don't.
    working prompt caching cuts input cost to **11%** of today's. Everything after
    that changes cost by about 2×, not 10×.
 2. **Tool search alone barely helps at 20–30 tools.** It defers tool *schemas*
-   (about a quarter of a 20k prompt), not the text that keeps tools apart. Once
-   caching works, it is roughly **cost-neutral** (11.5% vs 11.2%). Measured cost:
-   about **2× first-response latency**.
+   , not the text that keeps tools apart. Once caching works, it is roughly 
+   **cost-neutral** (11.5% vs 11.2%). Measured cost: about **2× first-response latency**.
 3. **OpenAI's namespaced tool search is already a router,** inside the model, with
    the full conversation in view. It found 95% of needed tools and picked the right
    namespace 96–98% of the time, live.

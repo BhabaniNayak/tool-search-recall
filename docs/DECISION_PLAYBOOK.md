@@ -3,11 +3,11 @@
 Back to the [case study](../README.md) · [Enterprise guide](ENTERPRISE_DECISION_GUIDE.md) ·
 [Production guide](PRODUCTION_GUIDE.md) · [Results](RESULTS.md)
 
-**For:** teams running an in-house conversational agent in production (one agent,
-20+ tools, a long system prompt) who must choose between:
-- keeping a single agent;
-- adding tool search;
-- moving to a router with specialist agents.
+**For:** teams running conversational agent in production (one agent,
+50+ tools, a long system prompt) who must choose between:
+- keeping a single agent
+- adding tool search
+- moving to a router with specialist agents
 
 **What it gives you:** a measured comparison of all three on the same tasks,
 plus six tools to make the same decision on your own traffic. All six are
